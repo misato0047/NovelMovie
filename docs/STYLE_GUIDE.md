@@ -25,6 +25,9 @@
 - 絵コンテのラフを白線・黒地の構図画像（1344×768）にして ControlNet に渡す（strength 0.6〜0.75、end 0.6〜0.7）。ポーズが大事な場面ほど強く
 - 構図画像：`tools/comfy/ctrl/sceneNN.png`、ワークフロー：`tools/comfy/wf_scene_txt2img.json`（作り直しは `wf_scene_img2img.json`、denoise 0.6）
 - 1回 4案・約1分。良い案を選び、320×180 にボックス縮小 → 40色に減色（ディザなし）→ 目などの差し色を描き足す
+- 変換は `tools/comfy/to_pixel.py`（光る赤い目などの鮮やかな赤は、減色で消えないよう自動で描き戻す。目が2つ残ったら片方を髪の色で消す）
+- 場面ごとのワークフローは `tools/comfy/scenes/wf_sceneNN*.json`（b, c は作り直し版）
+- 生成のコツ（2026-11-29）：男性は `2boys, male focus` を入れ、ネガティブに `1girl, female` を入れないと少女になる。窓の外の光など「物」は人型の化物にされやすいので、ネガティブに `monster, creature, silhouette` を入れる。ラフの文字（「母」「手」など）は構図画像から消す
 - プロンプトの要点：母は `extremely long black hair, hair covering face, one red eye visible through hair, dirty white kimono, stained kimono, old faded blood stains, red obi, long arms`。ネガティブに `two red eyes, clean clothes`
 - 母のポーズは「異様な前傾姿勢」（腰から深く折れ、頭が垂れ、髪と腕が床までまっすぐ垂れる）が基本
 
