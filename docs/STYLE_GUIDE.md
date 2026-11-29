@@ -15,6 +15,19 @@
 - 背景は人物より明暗差と描き込みを控えめにして、人物を浮かせる
 - ホラー作品は全体を暗く寒色寄りに。白い着物・肌・黒髪・血の赤は色としてはっきり見せる
 
+## 基準の1枚（2026-11-29 決定）
+- `assets/bg/oka_hall_mother.png`（場面1：異様な前傾姿勢の母）。以降の場面はこの質感・色調・解像度に合わせる
+- 見本：`art/style_reference.png`、母の三面図：`art/mother_3view.png`、前傾ポーズのラフ：`art/mother_pose_forward.png`
+
+## 生成の手順（ComfyUI、Misato さんのPCで無料・回数無制限）
+- Comfy Desktop（ポート 8188、モデル置き場は `E:\krita-models\models`）を Claude が MCP（comfy-mcp）で操作する
+- モデル：`waiIllustriousSDXL_v170`／ControlNet：`diffusion_pytorch_model_promax`（xinsir union、type=`hed/pidi/scribble/ted`）
+- 絵コンテのラフを白線・黒地の構図画像（1344×768）にして ControlNet に渡す（strength 0.6〜0.75、end 0.6〜0.7）。ポーズが大事な場面ほど強く
+- 構図画像：`tools/comfy/ctrl/sceneNN.png`、ワークフロー：`tools/comfy/wf_scene_txt2img.json`（作り直しは `wf_scene_img2img.json`、denoise 0.6）
+- 1回 4案・約1分。良い案を選び、320×180 にボックス縮小 → 40色に減色（ディザなし）→ 目などの差し色を描き足す
+- プロンプトの要点：母は `extremely long black hair, hair covering face, one red eye visible through hair, dirty white kimono, stained kimono, old faded blood stains, red obi, long arms`。ネガティブに `two red eyes, clean clothes`
+- 母のポーズは「異様な前傾姿勢」（腰から深く折れ、頭が垂れ、髪と腕が床までまっすぐ垂れる）が基本
+
 ## 作り方と分担
 1. **台本＋絵コンテ**（Misato）：台本に `#= 番号 場面名` を書き、`tools/conte/make_conte.py` で絵コンテのテンプレートを作る。Krita でラフを描く
 2. **キャラ**（Misato）：Krita で普通のラフ（三面図程度、色なし・荒くてよい）。AI を使わず人の手で描く
