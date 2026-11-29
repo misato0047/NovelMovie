@@ -3,6 +3,7 @@
 使い方:
   python tools/conte/make_conte.py scenario/台本.txt   台本の「#=」行から場面名入りで作る
   python tools/conte/make_conte.py --blank 10          場面名なしで10コマ分作る
+  python tools/conte/make_conte.py --large scenario/台本.txt   詳しく描く用（1ページ2コマの大きい枠）
 
 台本での場面の書き方（再生には影響しないコメント行）:
   #= 1 廊下を歩いてくる母
@@ -82,6 +83,51 @@ def page(scenes, title, pno, pcount):
     return im
 
 
+LARGE_ROWS = 2
+LARGE_ITEMS = [("カメラ", "正面・横・後ろ・上から・下から／寄り・引き"),
+               ("人物", "誰が・どこに・どっち向き・ポーズ・視線"),
+               ("背景・小道具", "場所、置いてある物"),
+               ("光・時間", "夜／夕方、明かりはどこから")]
+
+
+def page_large(scenes, title, pno, pcount):
+    """詳しく描く用：1ページ2コマ。枠の下に、カメラ・人物・背景・光の欄"""
+    im = Image.new("RGBA", (W, H), (255, 255, 255, 255))
+    d = ImageDraw.Draw(im)
+    M, head = 110, 210
+    DARK, GRAY, LIGHT, BLUE = (40, 40, 40), (150, 150, 150), (215, 215, 215), (90, 130, 200)
+    d.text((M, M), f"絵コンテ（詳細）　{title}", font=font(64), fill=DARK)
+    d.text((W - M, M + 14), f"p.{pno} / {pcount}", font=font(44), fill=GRAY, anchor="ra")
+    d.text((M, M + 92), "枠の中に描く（16:9）。人物は棒人間で十分、向き・手の位置・視線がわかればOK。"
+                        "　描くのは「ラフ」レイヤー、文字は「メモ」レイヤーへ。", font=font(30), fill=GRAY)
+    rh = (H - M * 2 - head) // LARGE_ROWS
+    fx = M + 130
+    fw = 1950
+    fh = fw * 9 // 16
+    for i, (no, name, memo) in enumerate(scenes):
+        y = M + head + i * rh
+        d.text((M, y), no, font=font(90), fill=DARK)
+        d.text((fx, y), name or "（場面名）", font=font(46), fill=DARK if name else LIGHT)
+        if memo:
+            d.text((fx + 900, y + 14), memo, font=font(28), fill=GRAY)
+        fy = y + 70
+        d.rectangle([fx, fy, fx + fw, fy + fh], outline=DARK, width=5)
+        for t in (1, 2):
+            d.line([(fx + fw * t // 3, fy), (fx + fw * t // 3, fy + fh)], fill=LIGHT, width=2)
+            d.line([(fx, fy + fh * t // 3), (fx + fw, fy + fh * t // 3)], fill=LIGHT, width=2)
+        ty = fy + int(fh * 0.70)
+        for x in range(fx + 6, fx + fw - 6, 24):
+            d.line([(x, ty), (x + 12, ty)], fill=BLUE, width=3)
+        d.text((fx + fw - 12, ty + 8), "テキスト枠", font=font(26), fill=BLUE, anchor="ra")
+        my = fy + fh + 20
+        for j, (label, hint) in enumerate(LARGE_ITEMS):
+            ly = my + j * 82
+            d.text((fx, ly + 20), label, font=font(34), fill=DARK)
+            d.text((fx + 230, ly + 30), hint, font=font(22), fill=LIGHT)
+            d.line([(fx, ly + 74), (fx + fw, ly + 74)], fill=LIGHT, width=2)
+    return im
+
+
 def png_bytes(img):
     b = io.BytesIO()
     img.save(b, "PNG")
@@ -111,6 +157,8 @@ def save_ora(path, base):
 
 def main():
     args = sys.argv[1:]
+    large = "--large" in args
+    args = [a for a in args if a != "--large"]
     if not args:
         print(__doc__)
         return
@@ -122,15 +170,22 @@ def main():
         scenes = read_scenes(args[0])
         name = os.path.splitext(os.path.basename(args[0]))[0]
         title = f"「{name}」"
+        for line in open(args[0], encoding="utf-8"):
+            if "タイトル：" in line:
+                title = "「" + line.split("タイトル：", 1)[1].strip() + "」"
+                break
         if not scenes:
             print("台本に「#= 番号 場面名」の行がありません。--blank で空のテンプレートを作れます。")
             return
     out_dir = os.path.join(ROOT, "conte")
     os.makedirs(out_dir, exist_ok=True)
-    pages = [scenes[i:i + ROWS] for i in range(0, len(scenes), ROWS)]
+    rows = LARGE_ROWS if large else ROWS
+    if large:
+        name += "_detail"
+    pages = [scenes[i:i + rows] for i in range(0, len(scenes), rows)]
     for k, ss in enumerate(pages):
         path = os.path.join(out_dir, f"{name}_p{k + 1}.ora")
-        save_ora(path, page(ss, title, k + 1, len(pages)))
+        save_ora(path, (page_large if large else page)(ss, title, k + 1, len(pages)))
         print("作成:", path)
 
 

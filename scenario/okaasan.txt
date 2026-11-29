@@ -4,6 +4,18 @@
 #  教室（セピア）＝作文を読む「いま」／洋館（青）＝お母さんの正体
 # ============================================================
 
+# ---- 絵コンテの場面（tools/conte/make_conte.py が読む。再生には影響しない）----
+#= 1 廊下の母 | oka_hall_mother（完成・基準）
+#= 2 二人を引きずる母 | oka_drag
+#= 3 包丁を振り上げる | oka_chop_up
+#= 4 迫る化物 | oka_lunge
+#= 5 玄関から入ってくる | oka_entrance
+#= 6 食卓 | oka_dining
+#= 7 テーブルの下 | oka_under
+#= 8 男二人が洋館を撮影 | oka_men
+#= 9 窓の外の懐中電灯 | oka_window
+#= 10 教室で作文を読む | oka_class_read
+
 @speed 12
 @autowait 1.4
 @noise 0.18
