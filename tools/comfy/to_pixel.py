@@ -21,7 +21,7 @@ def accent_mask(full, size=(320, 180), eyes=None):
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     m = ((r > 170) & (g < 90) & (b < 90) & (r - g > 110)).astype(np.uint8) * 255
     small = np.asarray(Image.fromarray(m).resize(size, Image.BOX)) > 40
-    # 「光る目」らしいものだけ残す：小さく（3〜90ドット、12x12以内）、まわりが暗く、強く光る赤い点。
+    # 「光る目」らしいものだけ残す：小さく（3〜220ドット、20x20以内）、まわりが暗く、強く光る赤い点。
     # スープ・血だまり（広い）や、細かい血しぶき（2ドット以下）は対象外
     from scipy import ndimage
     sm_rgb = np.asarray(Image.fromarray(np.asarray(full)).resize(size, Image.BOX)).astype(int)
@@ -33,7 +33,7 @@ def accent_mask(full, size=(320, 180), eyes=None):
         area = comp.sum()
         h, w = sl[0].stop - sl[0].start, sl[1].stop - sl[1].start
         ring = ndimage.binary_dilation(comp, iterations=3) & ~ndimage.binary_dilation(comp, iterations=1)
-        if 3 <= area <= 90 and h <= 12 and w <= 12 and lum[ring].mean() < 70:
+        if 3 <= area <= 220 and h <= 20 and w <= 20 and lum[ring].mean() < 70:
             rmax = sm_rgb[comp][:, 0].max()
             if rmax >= 245:      # 光っている（ほぼ真っ赤）
                 keep.append(i)
@@ -68,7 +68,18 @@ def to_pixel(src, dst, colors=16, pre=None, accents=True, crop=None, eyes=None):
             ring = ndimage.binary_dilation(drop, iterations=4) & ~ndimage.binary_dilation(drop, iterations=2)
             rc = o[ring]  # 消す目は、まわりで一番暗い色（髪）で塗る
             o[ndimage.binary_dilation(drop, iterations=2)] = rc[rc.sum(axis=1).argmin()]
-        o[m] = (226, 36, 36)  # 光る赤（基準の1枚の目の色に近い）
+        # 大きく光る目（モデルによっては光が大きい）は、中心の数ドットだけを光る赤にする
+        from scipy import ndimage
+        lab, n = ndimage.label(m)
+        for i in range(1, n + 1):
+            comp = lab == i
+            if comp.sum() > 30:
+                cy, cx = [int(v) for v in ndimage.center_of_mass(comp)]
+                core = np.zeros_like(comp)
+                core[max(cy - 1, 0):cy + 2, max(cx - 2, 0):cx + 2] = True
+                o[comp & ~core] = (110, 20, 24)  # まわりの光は暗い赤
+                comp = core
+            o[comp] = (226, 36, 36)  # 光る赤（基準の1枚の目の色に近い）
         out = Image.fromarray(o)
     out.save(dst)
     return out

@@ -13,9 +13,11 @@ NovelMovie の絵は YouTube（収益化）や販売物に使うため、**生�
 | `waiIllustriousSDXL_v170.safetensors` | WAI-illustrious-SDXL（ID 827184） | 可（Image） | 使える |
 | `flanime_v50f.fp16.safetensors` | RIN Flanime Illustrious（ID 1544647、v5.0） | 可（Image） | 使える |
 | `mistoon_anime_illustrious.safetensors` | Mistoon_Anime（ID 24149、v1.0 Illustrious） | 可（Image） | 使える。※同じページの「v1.0 noobai」版は NoobAI 系（NoobAI は生成物を含む商用利用を禁止）なので使わない |
+| `ScyraX Pastel Core_v1.2.1.safetensors` | ScyraX Pastel Core（ID 2021419、v1.2.1） | 可（Image） | 使える（2026-12-01 確認） |
 | `oneObsession_anima29BV1.safetensors` | One obsession_Anima（ID 2695493） | 不可（RentCivit のみ） | 使わない |
 | `MatureRitual-v2.0.4.safetensors` | MatureRitual（ID 994401） | 不可（RentCivit のみ） | 使わない |
 | `hassakuXLIllustrious_v34.safetensors` | 未特定（検索で見つからず） | 未確認 | 確認できるまで使わない |
+| IP-Adapter `ip-adapter_sdxl_vit-h.safetensors` | h94/IP-Adapter（Hugging Face） | Apache-2.0 | 使える |
 | ControlNet `diffusion_pytorch_model_promax.safetensors` | xinsir/controlnet-union-sdxl-1.0（Hugging Face） | Apache-2.0 | 使える |
 
 ## 注意
