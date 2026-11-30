@@ -12,3 +12,4 @@ __pycache__/
 
 # エディタのパネルが作る再生設定
 .run_settings.cfg
+*.ora~

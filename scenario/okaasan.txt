@@ -9,8 +9,8 @@
 #= 2 二人を引きずる母 | oka_drag
 #= 3 包丁を振り上げる | oka_chop_up
 #= 4 迫る化物 | oka_lunge
-#= 5 玄関から入ってくる | oka_entrance
-#= 6 食卓 | oka_dining
+#= 5 台所の様子（真上から：赤いスープの鍋、血のついた包丁とまな板） | oka_kitchen
+#= 6 食卓（正面に母、手前に料理の皿） | oka_dining
 #= 7 テーブルの下 | oka_under
 #= 8 男二人が洋館を撮影 | oka_men
 #= 9 窓の外の懐中電灯 | oka_window
