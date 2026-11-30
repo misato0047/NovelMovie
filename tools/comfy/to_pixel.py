@@ -6,34 +6,44 @@ import sys
 import numpy as np
 from PIL import Image
 
-def shrink(src, size=(320, 180)):
+def shrink(src, size=(320, 180), crop=None):
     im = Image.open(src).convert("RGB")
+    if crop:  # 絵コンテに合わせて一部を切り抜いてアップにする（元画像の座標 x0,y0,x1,y1）
+        im = im.crop(crop)
     w, h = im.size
     tw = min(w, h * size[0] // size[1]); th = tw * size[1] // size[0]
     im = im.crop(((w - tw) // 2, (h - th) // 2, (w + tw) // 2, (h + th) // 2))
     return im.resize(size, Image.BOX), im
 
-def accent_mask(full, size=(320, 180)):
+def accent_mask(full, size=(320, 180), eyes=None):
     """元画像の『明るく鮮やかな赤』（光る目など）を 320x180 のマスクにする"""
     a = np.asarray(full).astype(int)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     m = ((r > 170) & (g < 90) & (b < 90) & (r - g > 110)).astype(np.uint8) * 255
     small = np.asarray(Image.fromarray(m).resize(size, Image.BOX)) > 40
-    # 「光る目」らしいものだけ残す：小さく（3〜60ドット、12x12以内）、まわりが暗く、強く光る赤い点。
+    # 「光る目」らしいものだけ残す：小さく（3〜90ドット、12x12以内）、まわりが暗く、強く光る赤い点。
     # スープ・血だまり（広い）や、細かい血しぶき（2ドット以下）は対象外
     from scipy import ndimage
     sm_rgb = np.asarray(Image.fromarray(np.asarray(full)).resize(size, Image.BOX)).astype(int)
     lum = np.asarray(Image.fromarray(sm_rgb.astype(np.uint8)).convert("L")).astype(float)
     lab, n = ndimage.label(small)
-    keep = []
+    keep, weak = [], []
     for i, sl in enumerate(ndimage.find_objects(lab), start=1):
         comp = lab == i
         area = comp.sum()
         h, w = sl[0].stop - sl[0].start, sl[1].stop - sl[1].start
         ring = ndimage.binary_dilation(comp, iterations=3) & ~ndimage.binary_dilation(comp, iterations=1)
-        if 3 <= area <= 60 and h <= 12 and w <= 12 and lum[ring].mean() < 70 \
-                and sm_rgb[comp][:, 0].max() >= 245:  # 光っている（ほぼ真っ赤）
-            keep.append(i)
+        if 3 <= area <= 90 and h <= 12 and w <= 12 and lum[ring].mean() < 70:
+            rmax = sm_rgb[comp][:, 0].max()
+            if rmax >= 245:      # 光っている（ほぼ真っ赤）
+                keep.append(i)
+            elif rmax >= 200:    # 少し暗い赤い点（もう片方の目など）
+                weak.append(i)
+    if eyes:
+        # 母は「片目だけ」光る：一番強く光る点だけ残し、残り（暗めの赤い点も含む）は消す
+        cands = sorted(keep, key=lambda i: -sm_rgb[lab == i][:, 0].sum()) + weak
+        keep, dropped = cands[:eyes], cands[eyes:]
+        return np.isin(lab, keep), np.isin(lab, dropped)
     small = np.isin(lab, keep)
     return small
 
@@ -41,14 +51,23 @@ def quantize(im, colors=16):
     return im.quantize(colors=colors, method=Image.Quantize.MEDIANCUT,
                        dither=Image.Dither.NONE).convert("RGB")
 
-def to_pixel(src, dst, colors=16, pre=None, accents=True):
-    small, full = shrink(src)
+def to_pixel(src, dst, colors=16, pre=None, accents=True, crop=None, eyes=None):
+    """eyes=1 で「光る目」を1つだけ残す（もう片方はまわりで一番暗い色＝髪で塗る）"""
+    small, full = shrink(src, crop=crop)
     if pre:
         small = pre(small)
     out = quantize(small, colors)
     if accents:
-        m = accent_mask(full)
+        m = accent_mask(full, eyes=eyes)
+        drop = None
+        if isinstance(m, tuple):
+            m, drop = m
         o = np.asarray(out).copy()
+        if drop is not None and drop.any():
+            from scipy import ndimage
+            ring = ndimage.binary_dilation(drop, iterations=4) & ~ndimage.binary_dilation(drop, iterations=2)
+            rc = o[ring]  # 消す目は、まわりで一番暗い色（髪）で塗る
+            o[ndimage.binary_dilation(drop, iterations=2)] = rc[rc.sum(axis=1).argmin()]
         o[m] = (226, 36, 36)  # 光る赤（基準の1枚の目の色に近い）
         out = Image.fromarray(o)
     out.save(dst)

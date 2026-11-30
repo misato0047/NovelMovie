@@ -25,10 +25,10 @@
 - 絵コンテのラフを白線・黒地の構図画像（1344×768）にして ControlNet に渡す（strength 0.6〜0.75、end 0.6〜0.7）。ポーズが大事な場面ほど強く
 - 構図画像：`tools/comfy/ctrl/sceneNN.png`、ワークフロー：`tools/comfy/wf_scene_txt2img.json`（作り直しは `wf_scene_img2img.json`、denoise 0.6）
 - 1回 4案・約1分。良い案を選び、320×180 にボックス縮小 → **16色**に減色（ディザなし。2026-11-30 に40色から変更）→ 目などの差し色を描き足す
-- 変換は `tools/comfy/to_pixel.py`（光る赤い目などの鮮やかな赤は、減色で消えないよう自動で描き戻す。目が2つ残ったら片方を髪の色で消す）
+- 変換は `tools/comfy/to_pixel.py`（母の場面は `eyes=1` で赤い目を1つだけ残す。絵コンテに合わせて寄るときは `crop=(x0,y0,x1,y1)` で切り抜く。光る赤い目などの鮮やかな赤は、減色で消えないよう自動で描き戻す。目が2つ残ったら片方を髪の色で消す）
 - 場面ごとのワークフローは `tools/comfy/scenes/wf_sceneNN*.json`（b, c は作り直し版）
 - 生成のコツ（2026-11-29）：男性は `2boys, male focus` を入れ、ネガティブに `1girl, female` を入れないと少女になる。窓の外の光など「物」は人型の化物にされやすいので、ネガティブに `monster, creature, silhouette` を入れる。ラフの文字（「母」「手」など）は構図画像から消す
-- プロンプトの要点：母は `extremely long black hair, hair covering face, one red eye visible through hair, dirty white kimono, stained kimono, old faded blood stains, red obi, long arms`。ネガティブに `two red eyes, clean clothes`
+- プロンプトの要点：母は **40代前半・2メートル超え**（`mature female, middle-aged woman, early 40s, gaunt face, extremely tall woman over 2 meters tall, towering`、ネガティブに `child, loli, young girl, teenager, petite, cute`）。`extremely long black hair, hair covering face, one red eye visible through hair, dirty white kimono, stained kimono, old faded blood stains, red obi, long arms`。ネガティブに `two red eyes, clean clothes`
 - 母のポーズは「異様な前傾姿勢」（腰から深く折れ、頭が垂れ、髪と腕が床までまっすぐ垂れる）が基本
 
 ## 作り方と分担（2026-11-29 改訂）
