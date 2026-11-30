@@ -1,5 +1,5 @@
-"""ComfyUIの生成画像を NovelMovie の基準（320x180・40色・ディザなし）に変換する。
-使い方: python to_pixel.py 入力.png 出力.png [色数=40]
+"""ComfyUIの生成画像を NovelMovie の基準（320x180・16色・ディザなし）に変換する。
+使い方: python to_pixel.py 入力.png 出力.png [色数=16]
 - 縮小で消えやすい「光る赤い目」などの差し色は、減色後に元の色で描き戻す。
 """
 import sys
@@ -37,11 +37,11 @@ def accent_mask(full, size=(320, 180)):
     small = np.isin(lab, keep)
     return small
 
-def quantize(im, colors=40):
+def quantize(im, colors=16):
     return im.quantize(colors=colors, method=Image.Quantize.MEDIANCUT,
                        dither=Image.Dither.NONE).convert("RGB")
 
-def to_pixel(src, dst, colors=40, pre=None, accents=True):
+def to_pixel(src, dst, colors=16, pre=None, accents=True):
     small, full = shrink(src)
     if pre:
         small = pre(small)
@@ -55,4 +55,4 @@ def to_pixel(src, dst, colors=40, pre=None, accents=True):
     return out
 
 if __name__ == "__main__":
-    to_pixel(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 40)
+    to_pixel(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 16)
