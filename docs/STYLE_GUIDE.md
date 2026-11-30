@@ -21,7 +21,7 @@
 
 ## 生成の手順（ComfyUI、Misato さんのPCで無料・回数無制限）
 - Comfy Desktop（ポート 8188、モデル置き場は `E:\krita-models\models`）を Claude が MCP（comfy-mcp）で操作する
-- モデル：商用利用（生成画像の販売）が許可されたものだけを使う（`docs/MODEL_LICENSES.md`）。候補は `waiIllustriousSDXL_v170`／`flanime_v50f.fp16`／`mistoon_anime_illustrious`。ControlNet：`diffusion_pytorch_model_promax`（xinsir union、type=`hed/pidi/scribble/ted`）
+- モデル：商用利用（生成画像の販売）が許可されたものだけを使う（`docs/MODEL_LICENSES.md`）。**使用モデルは `waiIllustriousSDXL_v170`（2026-11-30 決定）**。共通プロンプトに `1990s \(style\), retro artstyle` を入れる。ControlNet：`diffusion_pytorch_model_promax`（xinsir union、type=`hed/pidi/scribble/ted`）
 - 絵コンテのラフを白線・黒地の構図画像（1344×768）にして ControlNet に渡す（strength 0.6〜0.75、end 0.6〜0.7）。ポーズが大事な場面ほど強く
 - 構図画像：`tools/comfy/ctrl/sceneNN.png`、ワークフロー：`tools/comfy/wf_scene_txt2img.json`（作り直しは `wf_scene_img2img.json`、denoise 0.6）
 - 1回 4案・約1分。良い案を選び、320×180 にボックス縮小 → **16色**に減色（ディザなし。2026-11-30 に40色から変更）→ 目などの差し色を描き足す

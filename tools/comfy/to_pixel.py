@@ -19,7 +19,7 @@ def accent_mask(full, size=(320, 180)):
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     m = ((r > 170) & (g < 90) & (b < 90) & (r - g > 110)).astype(np.uint8) * 255
     small = np.asarray(Image.fromarray(m).resize(size, Image.BOX)) > 40
-    # 「光る目」らしいものだけ残す：小さく（3〜30ドット、8x8以内）、まわりが暗く、強く光る赤い点。
+    # 「光る目」らしいものだけ残す：小さく（3〜60ドット、12x12以内）、まわりが暗く、強く光る赤い点。
     # スープ・血だまり（広い）や、細かい血しぶき（2ドット以下）は対象外
     from scipy import ndimage
     sm_rgb = np.asarray(Image.fromarray(np.asarray(full)).resize(size, Image.BOX)).astype(int)
@@ -31,7 +31,7 @@ def accent_mask(full, size=(320, 180)):
         area = comp.sum()
         h, w = sl[0].stop - sl[0].start, sl[1].stop - sl[1].start
         ring = ndimage.binary_dilation(comp, iterations=3) & ~ndimage.binary_dilation(comp, iterations=1)
-        if 3 <= area <= 30 and h <= 8 and w <= 8 and lum[ring].mean() < 70 \
+        if 3 <= area <= 60 and h <= 12 and w <= 12 and lum[ring].mean() < 70 \
                 and sm_rgb[comp][:, 0].max() >= 245:  # 光っている（ほぼ真っ赤）
             keep.append(i)
     small = np.isin(lab, keep)
