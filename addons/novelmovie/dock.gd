@@ -23,6 +23,8 @@ var pipe_pid := -1
 var pipe_status: Label
 var pipe_buttons: Array = []
 var pipe_poll := 0.0
+var src_scene: OptionButton
+var src_label: Label
 
 var queue: Array = []
 var state := "idle"            # idle / starting / playing
@@ -112,7 +114,35 @@ func _build_ui() -> void:
 	g3.text = "一覧を開く"
 	g3.pressed.connect(_open_review)
 	add_child(g3)
-	pipe_buttons = [g1, g2]
+	# 元絵：構図がうまくいった過去の絵を選び、今の方式で描き直す
+	var st := Label.new()
+	st.text = "元絵（構図を残して描き直す）"
+	add_child(st)
+	src_scene = OptionButton.new()
+	src_scene.item_selected.connect(func(_i: int) -> void: _show_source())
+	add_child(src_scene)
+	src_label = Label.new()
+	src_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	src_label.custom_minimum_size = Vector2(160, 0)
+	add_child(src_label)
+	var srow := HBoxContainer.new()
+	add_child(srow)
+	var s1 := Button.new()
+	s1.text = "元絵を選ぶ…"
+	s1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	s1.pressed.connect(_pick_source)
+	srow.add_child(s1)
+	var s2 := Button.new()
+	s2.text = "外す"
+	s2.pressed.connect(func() -> void: _set_source(""))
+	srow.add_child(s2)
+	var g4 := Button.new()
+	g4.text = "元絵がある場面だけ作る"
+	g4.tooltip_text = "元絵を選んだ場面だけ、元絵の構図のまま今の方式で描き直し、一覧を作ります"
+	g4.pressed.connect(func() -> void: _run_pipeline("run", ["src"]))
+	add_child(g4)
+	pipe_buttons = [g1, g2, g4]
+	_load_scenes()
 	pipe_status = Label.new()
 	pipe_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	pipe_status.custom_minimum_size = Vector2(160, 0)
@@ -291,7 +321,7 @@ func _python_candidates() -> Array:
 	return list
 
 
-func _run_pipeline(mode: String) -> void:
+func _run_pipeline(mode: String, extra: Array = []) -> void:
 	if pipe_pid > 0 and OS.is_process_running(pipe_pid):
 		pipe_status.text = "絵づくりの途中です。終わるまでお待ちください。"
 		return
@@ -300,6 +330,7 @@ func _run_pipeline(mode: String) -> void:
 		var args: Array = (c[1] as Array).duplicate()
 		args.append(script)
 		args.append(mode)
+		args.append_array(extra)
 		var pid := OS.create_process(str(c[0]), PackedStringArray(args))
 		if pid > 0:
 			pipe_pid = pid
@@ -330,3 +361,65 @@ func _open_review() -> void:
 		OS.shell_open(p)
 	else:
 		pipe_status.text = "まだ一覧がありません。「絵を作る」か「一覧だけ作り直す」を押してください。"
+
+
+# ---------------------------------------------------------------- 元絵の指定
+func _read_config() -> Dictionary:
+	var j = JSON.parse_string(FileAccess.get_file_as_string(PIPE_CONFIG))
+	return j if j is Dictionary else {}
+
+
+func _load_scenes() -> void:
+	src_scene.clear()
+	var cfg := _read_config()
+	for sc in cfg.get("scenes", []):
+		src_scene.add_item("%s %s" % [sc.get("id", ""), sc.get("title", "")])
+		src_scene.set_item_metadata(src_scene.item_count - 1, str(sc.get("id", "")))
+	_show_source()
+
+
+func _selected_scene_id() -> String:
+	if src_scene.selected < 0:
+		return ""
+	return str(src_scene.get_item_metadata(src_scene.selected))
+
+
+func _show_source() -> void:
+	var sid := _selected_scene_id()
+	for sc in _read_config().get("scenes", []):
+		if str(sc.get("id", "")) == sid:
+			var src = sc.get("source", null)
+			src_label.text = ("元絵：" + str(src["path"]).get_file()) if src is Dictionary else "元絵：なし（絵コンテから描く）"
+
+
+func _pick_source() -> void:
+	var start := _workdir().path_join("out")
+	DisplayServer.file_dialog_show("元絵にする過去の絵を選ぶ", start, "", false,
+		DisplayServer.FILE_DIALOG_MODE_OPEN_FILE, PackedStringArray(["*.png ; PNG 画像"]), _on_source_picked)
+
+
+func _on_source_picked(ok: bool, paths: PackedStringArray, _filter: int) -> void:
+	if ok and paths.size() > 0:
+		_set_source(paths[0].replace("\\", "/"))
+
+
+func _set_source(path: String) -> void:
+	var sid := _selected_scene_id()
+	var cfg := _read_config()
+	for sc in cfg.get("scenes", []):
+		if str(sc.get("id", "")) != sid:
+			continue
+		if path == "":
+			sc.erase("source")
+		else:
+			# 描き直しに使うワークフロー：1枚絵の場面はその場面のもの、背景と人物を分ける場面は「_full」
+			var wf := str(sc.get("image", ""))
+			if wf == "":
+				wf = "S%s_full" % sid
+			var old = sc.get("source", {})
+			var den: float = old.get("denoise", 0.5) if old is Dictionary else 0.5
+			sc["source"] = {"path": path, "wf": wf, "denoise": den}
+	var f := FileAccess.open(PIPE_CONFIG, FileAccess.WRITE)
+	f.store_string(JSON.stringify(cfg, "\t"))
+	f.close()
+	_show_source()

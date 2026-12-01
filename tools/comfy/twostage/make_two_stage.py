@@ -45,3 +45,20 @@ def build(prompt, negative, ctrl, strength=0.7, seed=1, prefix="x", batch=2, den
                    "_meta": {"title": "見本の見た目を引き継ぐ（1段目）"}}
         w["9"]["inputs"]["model"] = ["23", 0]
     return w
+
+
+def restyle_from(wf, source_image, denoise_a=0.5, batch=2, keep_ctrl=False):
+    """2段階ワークフローを「元絵から描き直す」形にする：白紙の代わりに元絵から始める。
+    denoise_a: 1段目（CinEro）でどれだけ描き直すか（小さいほど元絵の構図・形が残る）"""
+    w = json.loads(json.dumps(wf))
+    w["30"] = {"class_type": "LoadImage", "inputs": {"image": source_image}, "_meta": {"title": "元絵"}}
+    w["31"] = {"class_type": "ImageScale", "inputs": {"image": ["30", 0], "upscale_method": "lanczos", "width": 1344, "height": 768, "crop": "center"}}
+    w["32"] = {"class_type": "VAEEncode", "inputs": {"pixels": ["31", 0], "vae": ["1", 2]}}
+    w["33"] = {"class_type": "RepeatLatentBatch", "inputs": {"samples": ["32", 0], "amount": batch}}
+    w["9"]["inputs"]["latent_image"] = ["33", 0]
+    w["9"]["inputs"]["denoise"] = denoise_a
+    w.pop("8", None)
+    if not keep_ctrl:  # 元絵の構図を優先し、絵コンテの構図画像は使わない
+        w["7"]["inputs"]["strength"] = 0.0
+        w["43"]["inputs"]["strength"] = 0.0
+    return w

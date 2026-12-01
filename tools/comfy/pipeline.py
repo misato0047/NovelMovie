@@ -3,6 +3,10 @@
   python tools/comfy/pipeline.py run   設定の全場面を ComfyUI で生成 → 受け取り → 合成 → 16色 → 一覧
   python tools/comfy/pipeline.py post  生成はせず、ComfyUI にある最新の結果から 合成 → 16色 → 一覧 だけ作り直す
   python tools/comfy/pipeline.py run 03 06   場面番号を付けると、その場面だけ
+  python tools/comfy/pipeline.py run src     「元絵」を指定した場面だけ（元絵から今の方式で描き直す）
+
+元絵：場面の設定に "source": {"path": 過去の絵, "wf": 使うワークフロー, "denoise": 0.5} を書くと、
+      白紙から描かずに元絵の構図のまま、今の方式（CinEro → ScyraX）で描き直す。
 
 設定: tools/comfy/pipeline_okaasan.json（場面ごとのワークフロー・合成位置・切り抜き）
 出力: <workdir>/review/review.png（一覧）と <workdir>/review/<場面>_<候補>.png（16色の候補）
@@ -21,6 +25,7 @@ import uuid
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, "twostage"))
 
 CONFIG = os.path.join(HERE, "pipeline_okaasan.json")
 STATUS = None
@@ -107,14 +112,44 @@ def wf_inputs(wf):
     return sorted({n["inputs"]["image"] for n in wf.values() if n.get("class_type") == "LoadImage"})
 
 
+def result_names(s):
+    """その場面の生成結果の保存名（元絵から描き直す場面は R<番号>）"""
+    if s.get("source"):
+        return {"image": f"R{s['id']}"}
+    return {k: s[k] for k in ("image", "bg", "fig") if s.get(k)}
+
+
+def restyle_wf(s):
+    from make_two_stage import restyle_from
+    src = s["source"]
+    name = f"src_{s['id']}.png"
+    w = restyle_from(load_wf(src["wf"]), name, denoise_a=src.get("denoise", 0.5), keep_ctrl=src.get("keep_ctrl", False))
+    pre = f"R{s['id']}"
+    w["11"]["inputs"]["filename_prefix"] = f"novelmovie/{pre}"
+    w["13"]["inputs"]["filename_prefix"] = f"novelmovie/{pre}_A"
+    return pre, name, w
+
+
 def generate(comfy, cfg, scenes):
-    names = sorted({n for s in scenes for n in (s.get("image"), s.get("bg"), s.get("fig")) if n})
+    jobs = {}  # 保存名 → ワークフロー
+    for s in scenes:
+        if s.get("source"):
+            pre, name, w = restyle_wf(s)
+            path = s["source"]["path"]
+            tmp = os.path.join(cfg["workdir"], "review", name)
+            os.makedirs(os.path.dirname(tmp), exist_ok=True)
+            from PIL import Image
+            Image.open(path).convert("RGB").save(tmp)  # ComfyUI には決まった名前で送る
+            comfy.upload(tmp)
+            jobs[pre] = w
+        else:
+            for n in result_names(s).values():
+                jobs[n] = load_wf(n)
     sent = set()
     pids = {}
-    for name in names:
-        wf = load_wf(name)
+    for name, wf in jobs.items():
         for img in wf_inputs(wf):
-            if img not in sent:
+            if img not in sent and os.path.exists(os.path.join(HERE, "inputs", img)):
                 comfy.upload(os.path.join(HERE, "inputs", img))
                 sent.add(img)
         pids[name] = comfy.submit(wf)
@@ -159,12 +194,13 @@ def post(comfy, cfg, scenes, workdir):
         sid = s["id"]
         say(f"場面{sid}：受け取り・合成・16色")
         cands = []
-        if s.get("image"):
-            for k, p in enumerate(collect(comfy, workdir, s["image"])):
+        rn = result_names(s)
+        if rn.get("image"):
+            for k, p in enumerate(collect(comfy, workdir, rn["image"])):
                 cands.append(p)
         else:
-            bgs = collect(comfy, workdir, s["bg"])
-            figs = collect(comfy, workdir, s["fig"])
+            bgs = collect(comfy, workdir, rn["bg"])
+            figs = collect(comfy, workdir, rn["fig"])
             pl = s.get("place", {})
             for bi, fi in itertools.product(range(len(bgs)), range(len(figs))):
                 fig = cutout(figs[fi], tol=s.get("tol", 40))
@@ -174,8 +210,8 @@ def post(comfy, cfg, scenes, workdir):
         outs = []
         for k, p in enumerate(cands):
             dst = os.path.join(rv, f"{sid}_{k}.png")
-            to_pixel(p, dst, colors=cfg.get("colors", 16), eyes=s.get("eyes"),
-                     crop=tuple(s["crop"]) if s.get("crop") else None)
+            to_pixel(p, dst, colors=int(cfg.get("colors", 16)), eyes=int(s["eyes"]) if s.get("eyes") else None,
+                     crop=tuple(int(v) for v in s["crop"]) if s.get("crop") else None)
             outs.append(dst)
         if not outs:
             say(f"× 場面{sid}：ComfyUI に結果が見つかりません（まだ生成していない？）")
@@ -201,6 +237,8 @@ def sheet(rows, dst, tw=320, th=180):
         y = r * (th + 4)
         d.text((6, y + 6), f"{s['id']} {s.get('title', '')}", fill=(255, 220, 0), font=font)
         d.text((6, y + 30), s.get("asset", ""), fill=(180, 180, 180), font=font)
+        if s.get("source"):
+            d.text((6, y + 54), "元絵から", fill=(120, 200, 255), font=font)
         for k, p in enumerate(outs):
             x = lab + k * (tw + 4)
             W.paste(Image.open(p).convert("RGB").resize((tw, th), Image.NEAREST), (x, y))
@@ -225,7 +263,10 @@ def main():
         say(f"× この Python（{sys.executable}）には Pillow と numpy が入っていません。"
             "tools/comfy/pipeline_settings.cfg に、ComfyUI に付いている python.exe の場所を書いてください。")
         sys.exit(1)
-    scenes = [s for s in cfg["scenes"] if not only or s["id"] in only]
+    if "src" in only:
+        scenes = [s for s in cfg["scenes"] if s.get("source")]
+    else:
+        scenes = [s for s in cfg["scenes"] if not only or s["id"] in only]
     comfy = Comfy(cfg.get("comfy", "http://127.0.0.1:8188"))
     if not comfy.ok():
         say("× ComfyUI につながりません。Comfy Desktop を起動してから、もう一度押してください。")
