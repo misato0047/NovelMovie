@@ -184,7 +184,7 @@ def collect(comfy, workdir, name):
     return paths
 
 
-def post(comfy, cfg, scenes, workdir):
+def post(comfy, cfg, scenes, workdir, all_scenes=None):
     from compose import cutout, compose
     from to_pixel import to_pixel
     rv = os.path.join(workdir, "review")
@@ -216,6 +216,16 @@ def post(comfy, cfg, scenes, workdir):
         if not outs:
             say(f"× 場面{sid}：ComfyUI に結果が見つかりません（まだ生成していない？）")
         rows.append((s, outs))
+    # 今回作らなかった場面も、前回の候補で一覧に並べる（一覧はいつも全場面）
+    done = {s["id"]: o for s, o in rows}
+    rows = []
+    for s in (all_scenes or scenes):
+        if s["id"] in done:
+            rows.append((s, done[s["id"]]))
+        else:
+            import glob
+            old = sorted(glob.glob(os.path.join(rv, f"{s['id']}_[0-9].png")))
+            rows.append((s, old))
     sheet(rows, os.path.join(rv, "review.png"))
     say("一覧ができました：" + os.path.join(rv, "review.png"))
 
@@ -274,7 +284,7 @@ def main():
     try:
         if mode == "run":
             generate(comfy, cfg, scenes)
-        post(comfy, cfg, scenes, workdir)
+        post(comfy, cfg, scenes, workdir, cfg["scenes"])
         say("おわり")
     except Exception as e:  # 途中で止まっても理由が Godot に見えるように
         say(f"× エラーで止まりました：{e!r}")
