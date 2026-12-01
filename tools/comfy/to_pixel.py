@@ -37,11 +37,11 @@ def accent_mask(full, size=(320, 180), eyes=None):
             rmax = sm_rgb[comp][:, 0].max()
             if rmax >= 245:      # 光っている（ほぼ真っ赤）
                 keep.append(i)
-            elif rmax >= 200:    # 少し暗い赤い点（もう片方の目など）
+            elif rmax >= 150:    # 少し暗い赤い点（もう片方の目など）
                 weak.append(i)
     if eyes:
         # 母は「片目だけ」光る：一番強く光る点だけ残し、残り（暗めの赤い点も含む）は消す
-        cands = sorted(keep, key=lambda i: -sm_rgb[lab == i][:, 0].sum()) + weak
+        cands = sorted(keep, key=lambda i: -sm_rgb[lab == i][:, 0].sum()) + sorted(weak, key=lambda i: -sm_rgb[lab == i][:, 0].max())
         keep, dropped = cands[:eyes], cands[eyes:]
         return np.isin(lab, keep), np.isin(lab, dropped)
     small = np.isin(lab, keep)
