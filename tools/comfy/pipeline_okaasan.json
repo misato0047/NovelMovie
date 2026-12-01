@@ -1,0 +1,20 @@
+{
+  "comfy": "http://127.0.0.1:8188",
+  "workdir": "E:/NovelMovie_gen",
+  "colors": 16,
+  "scenes": [
+    {"id": "01", "title": "廊下の母", "asset": "oka_hall_mother", "bg": "S01_bg", "fig": "S01_mom",
+     "place": {"x": 0, "y": 0, "tone": 0.4}, "eyes": 1},
+    {"id": "02", "title": "二人を引きずる", "asset": "oka_drag", "image": "S02"},
+    {"id": "03", "title": "包丁を振り上げる", "asset": "oka_chop_up", "bg": "S03_bg", "fig": "S03_mom",
+     "place": {"x": 0, "y": 0, "tone": 0.4}, "crop": [240, 0, 880, 360], "eyes": 1},
+    {"id": "04", "title": "迫る化物", "asset": "oka_lunge", "image": "S04", "eyes": 1},
+    {"id": "05", "title": "台所の様子", "asset": "oka_kitchen", "image": "S05"},
+    {"id": "06", "title": "食卓", "asset": "oka_dining", "bg": "S06_bg", "fig": "S06_mom",
+     "place": {"x": -90, "y": -40, "scale": 1.15, "tone": 0.4, "below_y": 445}, "eyes": 1},
+    {"id": "07", "title": "テーブルの下", "asset": "oka_under", "image": "S07"},
+    {"id": "08", "title": "男二人と洋館", "asset": "oka_men", "image": "S08"},
+    {"id": "09", "title": "窓の外の懐中電灯", "asset": "oka_window", "image": "S09"},
+    {"id": "10", "title": "教室", "asset": "oka_class_read", "image": "S10"}
+  ]
+}

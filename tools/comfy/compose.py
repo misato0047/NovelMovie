@@ -12,7 +12,7 @@
 """
 import numpy as np
 from PIL import Image, ImageFilter
-from scipy import ndimage
+import imgops
 
 
 def cutout(src, tol=38, feather=1):
@@ -25,18 +25,18 @@ def cutout(src, tol=38, feather=1):
     edge = np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]])
     bgc = np.median(edge, axis=0)
     near = np.abs(a - bgc).sum(axis=2) < tol * 3 / 2
-    # 外周からつながっている「背景色に近い」部分だけを背景とする
-    lab, _ = ndimage.label(near)
-    border = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
-    bg = np.isin(lab, list(border))
-    # 小さな穴を埋め、輪郭を少しだけ内側へ（背景色のにじみを消す）
-    fg = ndimage.binary_fill_holes(~bg)
-    # 離れた小さな欠片（血しぶきなど）は捨て、一番大きなかたまり＝人物だけ残す
-    lab2, n2 = ndimage.label(fg)
+    # 外周からつながっている「背景色に近い」部分だけを背景とする（人物の内側の白などは残る）
+    bg = imgops.border_connected(near)
+    fg = ~bg
+    # 離れた小さな欠片（血しぶきなど）は捨て、一番大きなかたまり＝人物だけ残す（縮小して判定）
+    sm = np.asarray(Image.fromarray((fg * 255).astype(np.uint8)).resize((w // 4, h // 4), Image.BOX)) > 127
+    lab2, n2 = imgops.label(sm)
     if n2 > 1:
-        sizes = ndimage.sum(fg, lab2, range(1, n2 + 1))
-        fg = lab2 == (int(np.argmax(sizes)) + 1)
-    fg = ndimage.binary_erosion(fg, iterations=1)
+        sizes = np.bincount(lab2.ravel())[1:]
+        keep = lab2 == (int(np.argmax(sizes)) + 1)
+        keep = np.asarray(Image.fromarray((keep * 255).astype(np.uint8)).resize((w, h), Image.NEAREST)) > 127
+        fg = fg & imgops.dilate(keep, 3)
+    fg = imgops.erode(fg, 1)
     # 緑のにじみを消す（G が R・B より強い部分は G を抑える）
     a2 = a.copy()
     gmax = np.maximum(a2[..., 0], a2[..., 2])

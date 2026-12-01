@@ -4,6 +4,8 @@
 """
 import sys
 import numpy as np
+
+import imgops
 from PIL import Image
 
 def shrink(src, size=(320, 180), crop=None):
@@ -23,16 +25,18 @@ def accent_mask(full, size=(320, 180), eyes=None):
     small = np.asarray(Image.fromarray(m).resize(size, Image.BOX)) > 40
     # 「光る目」らしいものだけ残す：小さく（3〜220ドット、20x20以内）、まわりが暗く、強く光る赤い点。
     # スープ・血だまり（広い）や、細かい血しぶき（2ドット以下）は対象外
-    from scipy import ndimage
     sm_rgb = np.asarray(Image.fromarray(np.asarray(full)).resize(size, Image.BOX)).astype(int)
     lum = np.asarray(Image.fromarray(sm_rgb.astype(np.uint8)).convert("L")).astype(float)
-    lab, n = ndimage.label(small)
+    lab, n = imgops.label(small)
     keep, weak = [], []
-    for i, sl in enumerate(ndimage.find_objects(lab), start=1):
+    for i in range(1, n + 1):
         comp = lab == i
         area = comp.sum()
-        h, w = sl[0].stop - sl[0].start, sl[1].stop - sl[1].start
-        ring = ndimage.binary_dilation(comp, iterations=3) & ~ndimage.binary_dilation(comp, iterations=1)
+        y0, y1, x0, x1 = imgops.bbox(comp)
+        h, w = y1 - y0, x1 - x0
+        if area > 220 or h > 20 or w > 20:
+            continue
+        ring = imgops.dilate(comp, 3) & ~imgops.dilate(comp, 1)
         if 3 <= area <= 220 and h <= 20 and w <= 20 and lum[ring].mean() < 70:
             rmax = sm_rgb[comp][:, 0].max()
             if rmax >= 245:      # 光っている（ほぼ真っ赤）
@@ -41,8 +45,19 @@ def accent_mask(full, size=(320, 180), eyes=None):
                 weak.append(i)
     if eyes:
         # 母は「片目だけ」光る：一番強く光る点だけ残し、残り（暗めの赤い点も含む）は消す
-        cands = sorted(keep, key=lambda i: -sm_rgb[lab == i][:, 0].sum()) + sorted(weak, key=lambda i: -sm_rgb[lab == i][:, 0].max())
-        keep, dropped = cands[:eyes], cands[eyes:]
+        # 目は体の一番上にあるので、強く光る点のうち一番上のものを目とする（帯などの赤を選ばないように）
+        # 画面の下半分の赤（帯・血だまり）は目ではない
+        keep = [i for i in keep if np.argwhere(lab == i)[:, 0].mean() < size[1] * 0.5]
+        weak = [i for i in weak if np.argwhere(lab == i)[:, 0].mean() < size[1] * 0.5]
+        cands = sorted(keep, key=lambda i: np.argwhere(lab == i)[:, 0].mean()) + sorted(weak, key=lambda i: -sm_rgb[lab == i][:, 0].max())
+        keep = cands[:eyes]
+        # 消すのは「残した目のすぐ横（同じ高さ・近く）」にある点だけ。着物の血などは消さない
+        centers = [np.argwhere(lab == i).mean(axis=0) for i in keep]
+        dropped = []
+        for i in cands[eyes:]:
+            cy, cx = np.argwhere(lab == i).mean(axis=0)
+            if any(abs(cy - ky) <= 8 and abs(cx - kx) <= 30 for ky, kx in centers):
+                dropped.append(i)
         return np.isin(lab, keep), np.isin(lab, dropped)
     small = np.isin(lab, keep)
     return small
@@ -64,17 +79,15 @@ def to_pixel(src, dst, colors=16, pre=None, accents=True, crop=None, eyes=None):
             m, drop = m
         o = np.asarray(out).copy()
         if drop is not None and drop.any():
-            from scipy import ndimage
-            ring = ndimage.binary_dilation(drop, iterations=4) & ~ndimage.binary_dilation(drop, iterations=2)
+            ring = imgops.dilate(drop, 4) & ~imgops.dilate(drop, 2)
             rc = o[ring]  # 消す目は、まわりで一番暗い色（髪）で塗る
-            o[ndimage.binary_dilation(drop, iterations=2)] = rc[rc.sum(axis=1).argmin()]
+            o[imgops.dilate(drop, 2)] = rc[rc.sum(axis=1).argmin()]
         # 大きく光る目（モデルによっては光が大きい）は、中心の数ドットだけを光る赤にする
-        from scipy import ndimage
-        lab, n = ndimage.label(m)
+        lab, n = imgops.label(m)
         for i in range(1, n + 1):
             comp = lab == i
             if comp.sum() > 30:
-                cy, cx = [int(v) for v in ndimage.center_of_mass(comp)]
+                cy, cx = [int(v) for v in np.argwhere(comp).mean(axis=0)]
                 core = np.zeros_like(comp)
                 core[max(cy - 1, 0):cy + 2, max(cx - 2, 0):cx + 2] = True
                 o[comp & ~core] = (110, 20, 24)  # まわりの光は暗い赤

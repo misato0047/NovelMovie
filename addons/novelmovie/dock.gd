@@ -15,6 +15,15 @@ var chk_nt: CheckBox
 var buttons: Array = []
 var status: Label
 
+# 絵づくり（ComfyUI）
+const PIPE_SCRIPT := "res://tools/comfy/pipeline.py"
+const PIPE_CONFIG := "res://tools/comfy/pipeline_okaasan.json"
+const PIPE_SETTINGS := "res://tools/comfy/pipeline_settings.cfg"
+var pipe_pid := -1
+var pipe_status: Label
+var pipe_buttons: Array = []
+var pipe_poll := 0.0
+
 var queue: Array = []
 var state := "idle"            # idle / starting / playing
 var wait_t := 0.0
@@ -84,6 +93,30 @@ func _build_ui() -> void:
 	op.pressed.connect(_open_out)
 	add_child(op)
 	buttons = [rb, ph, pv, rec]
+
+	add_child(HSeparator.new())
+	var gt := Label.new()
+	gt.text = "絵づくり（ComfyUI）"
+	add_child(gt)
+	var g1 := Button.new()
+	g1.text = "絵を作る（生成 → 一覧）"
+	g1.tooltip_text = "Comfy Desktop を起動しておいてください。全場面を生成して、16色の候補一覧を作ります（30分ほど）"
+	g1.pressed.connect(func() -> void: _run_pipeline("run"))
+	add_child(g1)
+	var g2 := Button.new()
+	g2.text = "一覧だけ作り直す"
+	g2.tooltip_text = "生成はせず、ComfyUI にある最新の結果から合成・16色・一覧だけ作り直します"
+	g2.pressed.connect(func() -> void: _run_pipeline("post"))
+	add_child(g2)
+	var g3 := Button.new()
+	g3.text = "一覧を開く"
+	g3.pressed.connect(_open_review)
+	add_child(g3)
+	pipe_buttons = [g1, g2]
+	pipe_status = Label.new()
+	pipe_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	pipe_status.custom_minimum_size = Vector2(160, 0)
+	add_child(pipe_status)
 
 	add_child(HSeparator.new())
 	status = Label.new()
@@ -183,6 +216,11 @@ func _next() -> void:
 
 
 func _process(delta: float) -> void:
+	if pipe_pid > 0:
+		pipe_poll += delta
+		if pipe_poll > 1.0:
+			pipe_poll = 0.0
+			_update_pipe_status()
 	if state == "starting":
 		wait_t += delta
 		if EditorInterface.is_playing_scene() or wait_t > 8.0:
@@ -230,3 +268,65 @@ func _remove_override() -> void:
 func _open_out() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://out"))
 	OS.shell_open(ProjectSettings.globalize_path("res://out"))
+
+
+# ---------------------------------------------------------------- 絵づくり（ComfyUI）
+func _workdir() -> String:
+	var j = JSON.parse_string(FileAccess.get_file_as_string(PIPE_CONFIG))
+	if j is Dictionary and j.has("workdir"):
+		return str(j["workdir"])
+	return ""
+
+
+func _python_candidates() -> Array:
+	# 1) 設定ファイルに書いた Python  2) Windows の py ランチャー  3) python
+	var list: Array = []
+	var cf := ConfigFile.new()
+	if cf.load(PIPE_SETTINGS) == OK:
+		var exe := str(cf.get_value("python", "exe", ""))
+		if exe != "":
+			list.append([exe, []])
+	list.append(["py", ["-3"]])
+	list.append(["python", []])
+	return list
+
+
+func _run_pipeline(mode: String) -> void:
+	if pipe_pid > 0 and OS.is_process_running(pipe_pid):
+		pipe_status.text = "絵づくりの途中です。終わるまでお待ちください。"
+		return
+	var script := ProjectSettings.globalize_path(PIPE_SCRIPT)
+	for c in _python_candidates():
+		var args: Array = (c[1] as Array).duplicate()
+		args.append(script)
+		args.append(mode)
+		var pid := OS.create_process(str(c[0]), PackedStringArray(args))
+		if pid > 0:
+			pipe_pid = pid
+			for b in pipe_buttons:
+				(b as Button).disabled = true
+			pipe_status.text = "絵づくりを始めました（%s）…" % ("生成から" if mode == "run" else "一覧だけ")
+			return
+	pipe_status.text = "Python が見つかりません。tools/comfy/pipeline_settings.cfg の [python] exe= に python.exe の場所を書いてください。"
+
+
+func _update_pipe_status() -> void:
+	var wd := _workdir()
+	var f := wd.path_join("pipeline_status.txt")
+	var lines := FileAccess.get_file_as_string(f).strip_edges().split("\n")
+	var tail := "\n".join(lines.slice(max(0, lines.size() - 3)))
+	if OS.is_process_running(pipe_pid):
+		pipe_status.text = tail if tail != "" else "準備中…"
+	else:
+		pipe_pid = -1
+		for b in pipe_buttons:
+			(b as Button).disabled = false
+		pipe_status.text = (tail if tail != "" else "止まりました（Pillow と numpy が入った Python が必要です）") + "\n「一覧を開く」で確認できます。"
+
+
+func _open_review() -> void:
+	var p := _workdir().path_join("review").path_join("review.png")
+	if FileAccess.file_exists(p):
+		OS.shell_open(p)
+	else:
+		pipe_status.text = "まだ一覧がありません。「絵を作る」か「一覧だけ作り直す」を押してください。"

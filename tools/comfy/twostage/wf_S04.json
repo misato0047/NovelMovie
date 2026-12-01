@@ -1,0 +1,279 @@
+{
+ "1": {
+  "class_type": "CheckpointLoaderSimple",
+  "inputs": {
+   "ckpt_name": "CinEro-V6-R4c_00001_.safetensors"
+  },
+  "_meta": {
+   "title": "1段目：CinEro"
+  }
+ },
+ "2": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "masterpiece, best quality, illustration, semi-realistic illustration, painterly, detailed illustration, 1990s \\(style\\), horror, dark, eerie, cinematic lighting, muted colors, 1woman, solo, extreme close-up, front view, pov, monstrous middle-aged woman lunging at the viewer, gaunt face, wrinkles, mouth wide open, dark gaping mouth, one glowing red eye through long black hair, two huge pale bony hands with long thin fingers reaching toward the viewer on both sides, dusk, horror game, jump scare",
+   "clip": [
+    "1",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "1段目プロンプト"
+  }
+ },
+ "3": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "lowres, worst quality, bad quality, bad anatomy, text, watermark, signature, blurry, sexy, cleavage, extra limbs, two red eyes, smile, child, loli, young girl, teenager, petite, cute, small woman, short, round face, big eyes, photo, photorealistic, realistic photo, 3d render, cgi, nude",
+   "clip": [
+    "1",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "1段目ネガティブ"
+  }
+ },
+ "4": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "ctrlB_scene04.png"
+  },
+  "_meta": {
+   "title": "構図画像"
+  }
+ },
+ "5": {
+  "class_type": "ControlNetLoader",
+  "inputs": {
+   "control_net_name": "diffusion_pytorch_model_promax.safetensors"
+  }
+ },
+ "6": {
+  "class_type": "SetUnionControlNetType",
+  "inputs": {
+   "control_net": [
+    "5",
+    0
+   ],
+   "type": "hed/pidi/scribble/ted"
+  }
+ },
+ "7": {
+  "class_type": "ControlNetApplyAdvanced",
+  "inputs": {
+   "positive": [
+    "2",
+    0
+   ],
+   "negative": [
+    "3",
+    0
+   ],
+   "control_net": [
+    "6",
+    0
+   ],
+   "image": [
+    "4",
+    0
+   ],
+   "strength": 0.7,
+   "start_percent": 0.0,
+   "end_percent": 0.7,
+   "vae": [
+    "1",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "構図を守る（1段目）"
+  }
+ },
+ "8": {
+  "class_type": "EmptyLatentImage",
+  "inputs": {
+   "width": 1344,
+   "height": 768,
+   "batch_size": 2
+  }
+ },
+ "9": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "positive": [
+    "7",
+    0
+   ],
+   "negative": [
+    "7",
+    1
+   ],
+   "latent_image": [
+    "8",
+    0
+   ],
+   "seed": 70041,
+   "steps": 28,
+   "cfg": 5.5,
+   "sampler_name": "euler_ancestral",
+   "scheduler": "normal",
+   "denoise": 1.0
+  },
+  "_meta": {
+   "title": "1段目：描く"
+  }
+ },
+ "40": {
+  "class_type": "CheckpointLoaderSimple",
+  "inputs": {
+   "ckpt_name": "ScyraX Pastel Core_v1.2.1.safetensors"
+  },
+  "_meta": {
+   "title": "2段目：ScyraX"
+  }
+ },
+ "41": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "masterpiece, best quality, amazing quality, illustration, 1990s \\(style\\), retro artstyle, horror, dark, eerie, cinematic lighting, muted colors, 1woman, solo, extreme close-up, front view, pov, monstrous middle-aged woman lunging at the viewer, gaunt face, wrinkles, mouth wide open, dark gaping mouth, one glowing red eye through long black hair, two huge pale bony hands with long thin fingers reaching toward the viewer on both sides, dusk, horror game, jump scare",
+   "clip": [
+    "40",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "2段目プロンプト"
+  }
+ },
+ "42": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "lowres, worst quality, bad quality, bad anatomy, text, watermark, signature, blurry, sexy, cleavage, extra limbs, two red eyes, smile, child, loli, young girl, teenager, petite, cute, small woman, short, round face, big eyes, photo, photorealistic, realistic photo, 3d render, cgi, nude",
+   "clip": [
+    "40",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "2段目ネガティブ"
+  }
+ },
+ "43": {
+  "class_type": "ControlNetApplyAdvanced",
+  "inputs": {
+   "positive": [
+    "41",
+    0
+   ],
+   "negative": [
+    "42",
+    0
+   ],
+   "control_net": [
+    "6",
+    0
+   ],
+   "image": [
+    "4",
+    0
+   ],
+   "strength": 0.5,
+   "start_percent": 0.0,
+   "end_percent": 0.6,
+   "vae": [
+    "40",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "構図を守る（2段目）"
+  }
+ },
+ "44": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "40",
+    0
+   ],
+   "positive": [
+    "43",
+    0
+   ],
+   "negative": [
+    "43",
+    1
+   ],
+   "latent_image": [
+    "9",
+    0
+   ],
+   "seed": 70042,
+   "steps": 28,
+   "cfg": 5.5,
+   "sampler_name": "euler_ancestral",
+   "scheduler": "normal",
+   "denoise": 0.45
+  },
+  "_meta": {
+   "title": "2段目：なぞり直す"
+  }
+ },
+ "10": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "44",
+    0
+   ],
+   "vae": [
+    "40",
+    2
+   ]
+  }
+ },
+ "11": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "10",
+    0
+   ],
+   "filename_prefix": "novelmovie/S04"
+  },
+  "_meta": {
+   "title": "保存（完成）"
+  }
+ },
+ "12": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "9",
+    0
+   ],
+   "vae": [
+    "1",
+    2
+   ]
+  }
+ },
+ "13": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "12",
+    0
+   ],
+   "filename_prefix": "novelmovie/S04_A"
+  },
+  "_meta": {
+   "title": "保存（1段目）"
+  }
+ }
+}
