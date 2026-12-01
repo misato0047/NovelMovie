@@ -25,6 +25,11 @@ var pipe_buttons: Array = []
 var pipe_poll := 0.0
 var src_scene: OptionButton
 var src_label: Label
+var gallery: AcceptDialog
+var gallery_grid: GridContainer
+var gallery_info: Label
+var gallery_queue: Array = []
+const THUMB := Vector2i(240, 135)
 
 var queue: Array = []
 var state := "idle"            # idle / starting / playing
@@ -246,6 +251,8 @@ func _next() -> void:
 
 
 func _process(delta: float) -> void:
+	if not gallery_queue.is_empty():
+		_gallery_step()
 	if pipe_pid > 0:
 		pipe_poll += delta
 		if pipe_poll > 1.0:
@@ -393,14 +400,94 @@ func _show_source() -> void:
 
 
 func _pick_source() -> void:
-	var start := _workdir().path_join("out")
-	DisplayServer.file_dialog_show("元絵にする過去の絵を選ぶ", start, "", false,
-		DisplayServer.FILE_DIALOG_MODE_OPEN_FILE, PackedStringArray(["*.png ; PNG 画像"]), _on_source_picked)
+	if _selected_scene_id() == "":
+		return
+	if gallery == null:
+		gallery = AcceptDialog.new()
+		gallery.title = "元絵を選ぶ（クリックで決定）"
+		gallery.ok_button_text = "閉じる"
+		gallery.size = Vector2i(1360, 820)
+		var v := VBoxContainer.new()
+		gallery.add_child(v)
+		gallery_info = Label.new()
+		v.add_child(gallery_info)
+		var sc := ScrollContainer.new()
+		sc.custom_minimum_size = Vector2(1320, 740)
+		sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		v.add_child(sc)
+		gallery_grid = GridContainer.new()
+		gallery_grid.columns = 5
+		gallery_grid.add_theme_constant_override("h_separation", 8)
+		gallery_grid.add_theme_constant_override("v_separation", 8)
+		sc.add_child(gallery_grid)
+		add_child(gallery)
+	for c in gallery_grid.get_children():
+		c.queue_free()
+	# out フォルダ以下の png を全部集めて、新しい順に
+	var files: Array = []
+	_collect_pngs(_workdir().path_join("out"), files)
+	files.sort_custom(func(a, b) -> bool: return a[1] > b[1])
+	gallery_queue = []
+	for f in files:
+		gallery_queue.append(f[0])
+	gallery_info.text = "場面%s の元絵にする絵をクリックしてください（%d 枚・新しい順）" % [_selected_scene_id(), files.size()]
+	gallery.popup_centered()
 
 
-func _on_source_picked(ok: bool, paths: PackedStringArray, _filter: int) -> void:
-	if ok and paths.size() > 0:
-		_set_source(paths[0].replace("\\", "/"))
+func _collect_pngs(dir: String, out: Array) -> void:
+	for f in DirAccess.get_files_at(dir):
+		if f.to_lower().ends_with(".png"):
+			var p := dir.path_join(f)
+			out.append([p, FileAccess.get_modified_time(p)])
+	for d in DirAccess.get_directories_at(dir):
+		_collect_pngs(dir.path_join(d), out)
+
+
+func _thumb(path: String) -> Texture2D:
+	# 縮小画像は workdir/.thumbs に保存して使い回す（2回目から速い）
+	var cache := _workdir().path_join(".thumbs").path_join(path.md5_text() + ".png")
+	var img := Image.new()
+	if FileAccess.file_exists(cache) and img.load(cache) == OK:
+		return ImageTexture.create_from_image(img)
+	if img.load(path) != OK:
+		return null
+	img.resize(THUMB.x, THUMB.y, Image.INTERPOLATE_BILINEAR)
+	DirAccess.make_dir_recursive_absolute(cache.get_base_dir())
+	img.save_png(cache)
+	return ImageTexture.create_from_image(img)
+
+
+func _gallery_step() -> void:
+	# 1フレームに数枚ずつ並べる（エディタが固まらないように）
+	if gallery == null or not gallery.visible:
+		gallery_queue = []
+		return
+	for i in 4:
+		if gallery_queue.is_empty():
+			return
+		var path: String = gallery_queue.pop_front()
+		var tex := _thumb(path)
+		if tex == null:
+			continue
+		var box := VBoxContainer.new()
+		var b := TextureButton.new()
+		b.texture_normal = tex
+		b.tooltip_text = path
+		b.pressed.connect(_on_gallery_pick.bind(path))
+		box.add_child(b)
+		var l := Label.new()
+		l.text = path.get_base_dir().get_file() + " / " + path.get_file()
+		l.add_theme_font_size_override("font_size", 11)
+		l.custom_minimum_size = Vector2(THUMB.x, 0)
+		l.clip_text = true
+		box.add_child(l)
+		gallery_grid.add_child(box)
+
+
+func _on_gallery_pick(path: String) -> void:
+	_set_source(path)
+	gallery_queue = []
+	gallery.hide()
 
 
 func _set_source(path: String) -> void:
