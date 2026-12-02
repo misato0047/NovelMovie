@@ -17,19 +17,16 @@
 
 ## 基準の1枚（2026-11-29 決定）
 - `assets/bg/oka_hall_mother.png`（場面1：異様な前傾姿勢の母）。以降の場面はこの質感・色調・解像度に合わせる
-- 見本：`art/style_reference.png`、母の三面図：`art/mother_3view.png`、前傾ポーズのラフ：`art/mother_pose_forward.png`
+- 見本：`art/style_reference.png`、母の三面図：`art/mother_3view.png`（2026-12-02 作り直し）、前傾ポーズのラフ：`art/mother_pose_forward.png`
 
-## 生成の手順（ComfyUI、Misato さんのPCで無料・回数無制限）
-- Comfy Desktop（ポート 8188、モデル置き場は `E:\krita-models\models`）を Claude が MCP（comfy-mcp）で操作する
-- モデル：商用利用（生成画像の販売）が許可されたものだけを使う（`docs/MODEL_LICENSES.md`）。**使用モデルは `waiIllustriousSDXL_v170`（2026-11-30 決定）**。共通プロンプトに `1990s \(style\), retro artstyle` を入れる。ControlNet：`diffusion_pytorch_model_promax`（xinsir union、type=`hed/pidi/scribble/ted`）
-- 絵コンテのラフを白線・黒地の構図画像（1344×768）にして ControlNet に渡す（strength 0.6〜0.75、end 0.6〜0.7）。ポーズが大事な場面ほど強く
-- 構図画像：`tools/comfy/ctrl/sceneNN.png`、ワークフロー：`tools/comfy/wf_scene_txt2img.json`（作り直しは `wf_scene_img2img.json`、denoise 0.6）
-- 1回 4案・約1分。良い案を選び、320×180 にボックス縮小 → **16色**に減色（ディザなし。2026-11-30 に40色から変更）→ 目などの差し色を描き足す
-- 変換は `tools/comfy/to_pixel.py`（母の場面は `eyes=1` で赤い目を1つだけ残す。絵コンテに合わせて寄るときは `crop=(x0,y0,x1,y1)` で切り抜く。光る赤い目などの鮮やかな赤は、減色で消えないよう自動で描き戻す。目が2つ残ったら片方を髪の色で消す）
-- 場面ごとのワークフローは `tools/comfy/scenes/wf_sceneNN*.json`（b, c は作り直し版）
-- 生成のコツ（2026-11-29）：男性は `2boys, male focus` を入れ、ネガティブに `1girl, female` を入れないと少女になる。窓の外の光など「物」は人型の化物にされやすいので、ネガティブに `monster, creature, silhouette` を入れる。ラフの文字（「母」「手」など）は構図画像から消す
-- プロンプトの要点：母は **40代前半・2メートル超え**（`mature female, middle-aged woman, early 40s, gaunt face, extremely tall woman over 2 meters tall, towering`、ネガティブに `child, loli, young girl, teenager, petite, cute`）。`extremely long black hair, hair covering face, one red eye visible through hair, dirty white kimono, stained kimono, old faded blood stains, red obi, long arms`。ネガティブに `two red eyes, clean clothes`
-- 母のポーズは「異様な前傾姿勢」（腰から深く折れ、頭が垂れ、髪と腕が床までまっすぐ垂れる）が基本
+## 生成の手順（2026-12-02 時点。ComfyUI、Misato さんのPCで無料・回数無制限）
+- Comfy Desktop（ポート 8188）。ふだんは Godot のパネル「絵づくり（ComfyUI）」のボタンから `tools/comfy/pipeline.py` を動かす（生成 → 切り抜き・合成 → 16色 → 一覧 `E:\NovelMovie_gen\review\review.png`）
+- モデル：商用利用（生成画像の販売）が許可されたものだけ（`docs/MODEL_LICENSES.md`）。**2段階：CinEro（イラスト調）で描き、ScyraX で denoise 0.45 でなぞり直す**（`tools/comfy/twostage/make_two_stage.py`、場面ごとのワークフローは `twostage/wf_SNN*.json`）
+- 構図：**過去に生成した絵を「元絵」に選び、今の方式で描き直す**（Godot の「元絵を選ぶ…」。設定は `tools/comfy/pipeline_okaasan.json` の `source`）。元絵がない場面は、絵コンテのラフから作った構図画像（`tools/comfy/inputs/ctrlB_sceneNN.png`）を ControlNet に渡す
+- **母の見た目は三面図で固定**：`art/mother_3view.png`（2026-12-02、Magnific で作成）。正面・横・後ろを `tools/comfy/inputs/ref_mom3v_*.png` に切り出し、IP-Adapter（weight 0.8）で母を描く場面に効かせる。どの場面に効かせるかは `tools/comfy/mother_okaasan.json`
+- 320×180 にボックス縮小 → **16色**（ディザなし）。`tools/comfy/to_pixel.py`（母の場面は `eyes=1` で赤い目を1つだけ残す。`crop=(x0,y0,x1,y1)` で寄りの切り抜き）
+- 生成のコツ：男性は `2boys, male focus`、ネガティブに `1girl, female`。窓の外の光など「物」は化物にされやすいので、ネガティブに `monster, creature, silhouette`
+- プロンプトの要点：母は **40代前半・2メートル超え**（`mature female, middle-aged woman, early 40s, gaunt face, extremely tall woman over 2 meters tall, towering`、ネガティブに `child, loli, young girl, teenager, petite, cute`）。`very long straight black hair, long bangs covering her face, one red eye visible through hair, dirty white kimono, blood stains, red obi`。ネガティブに `two red eyes`
 
 ## 作り方と分担（2026-11-29 改訂）
 1. **台本＋絵コンテ**（Misato）：台本に `#= 番号 場面名` を書く。Claude が `tools/conte/make_conte.py` で絵コンテのテンプレートを作り、Misato さんが Krita で荒いラフを描く（ポーズが重要な場面は、人物のラフを1枚追加）。詳しく描くときは `--large` で1ページ2コマ版（カメラ・人物・背景・光の欄つき）

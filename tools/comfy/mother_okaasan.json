@@ -1,0 +1,20 @@
+{
+  "_説明": "母の見た目をそろえる設定。scenes に書いた場面は、母を三面図（ref）を見本に描き直す。値は使う向き（front / side / back）。pipeline_okaasan.json とは別ファイルなので、Godot で元絵を選んでも消えない。",
+  "ref": {
+    "front": "ref_mom3v_front.png",
+    "side": "ref_mom3v_side.png",
+    "back": "ref_mom3v_back.png"
+  },
+  "weight": 0.8,
+  "end_at": 1.0,
+  "prompt_replace": [
+    ["extremely long black hair hanging to the floor", "very long straight black hair reaching her thighs, long bangs covering her face"]
+  ],
+  "scenes": {
+    "01": "front",
+    "03": "front",
+    "04": "front",
+    "06": "front"
+  },
+  "restyle_denoise": 0.55
+}

@@ -119,6 +119,32 @@ def result_names(s):
     return {k: s[k] for k in ("image", "bg", "fig") if s.get(k)}
 
 
+MOTHER = os.path.join(HERE, "mother_okaasan.json")
+
+
+def apply_mother(w, sid):
+    """mother_okaasan.json に載っている場面なら、母を三面図を見本に描くようにする"""
+    if not os.path.exists(MOTHER):
+        return w
+    m = json.load(open(MOTHER, encoding="utf-8"))
+    view = m.get("scenes", {}).get(sid)
+    if not view:
+        return w
+    w["20"] = {"class_type": "IPAdapterModelLoader", "inputs": {"ipadapter_file": "ip-adapter_sdxl_vit-h.safetensors"}}
+    w["21"] = {"class_type": "CLIPVisionLoader", "inputs": {"clip_name": "clip-vision_vit-h.safetensors"}}
+    w["22"] = {"class_type": "LoadImage", "inputs": {"image": m["ref"][view]}, "_meta": {"title": "母の三面図"}}
+    w["23"] = {"class_type": "IPAdapterAdvanced", "inputs": {"model": ["1", 0], "ipadapter": ["20", 0], "image": ["22", 0],
+               "clip_vision": ["21", 0], "weight": m.get("weight", 0.8), "weight_type": "linear", "combine_embeds": "concat",
+               "start_at": 0.0, "end_at": m.get("end_at", 1.0), "embeds_scaling": "V only"}, "_meta": {"title": "母の見た目を三面図に合わせる"}}
+    w["9"]["inputs"]["model"] = ["23", 0]
+    for k in ("2", "41"):
+        for a, b in m.get("prompt_replace", []):
+            w[k]["inputs"]["text"] = w[k]["inputs"]["text"].replace(a, b)
+    if "30" in w and m.get("restyle_denoise"):  # 元絵から描き直す場面は、母を描き直せるよう少し強めに
+        w["9"]["inputs"]["denoise"] = max(w["9"]["inputs"]["denoise"], m["restyle_denoise"])
+    return w
+
+
 def restyle_wf(s):
     from make_two_stage import restyle_from
     src = s["source"]
@@ -127,7 +153,7 @@ def restyle_wf(s):
     pre = f"R{s['id']}"
     w["11"]["inputs"]["filename_prefix"] = f"novelmovie/{pre}"
     w["13"]["inputs"]["filename_prefix"] = f"novelmovie/{pre}_A"
-    return pre, name, w
+    return pre, name, apply_mother(w, s["id"])
 
 
 def generate(comfy, cfg, scenes):
@@ -143,8 +169,9 @@ def generate(comfy, cfg, scenes):
             comfy.upload(tmp)
             jobs[pre] = w
         else:
-            for n in result_names(s).values():
-                jobs[n] = load_wf(n)
+            for kind, n in result_names(s).items():
+                w = load_wf(n)
+                jobs[n] = w if kind == "bg" else apply_mother(w, s["id"])
     sent = set()
     pids = {}
     for name, wf in jobs.items():
