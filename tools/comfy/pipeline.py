@@ -127,9 +127,12 @@ def apply_mother(w, sid):
     if not os.path.exists(MOTHER):
         return w
     m = json.load(open(MOTHER, encoding="utf-8"))
-    view = m.get("scenes", {}).get(sid)
-    if not view:
+    sc = m.get("scenes", {}).get(sid)
+    if not sc:
         return w
+    if isinstance(sc, str):
+        sc = {"view": sc}
+    view = sc.get("view", "front")
     w["20"] = {"class_type": "IPAdapterModelLoader", "inputs": {"ipadapter_file": "ip-adapter_sdxl_vit-h.safetensors"}}
     w["21"] = {"class_type": "CLIPVisionLoader", "inputs": {"clip_name": "clip-vision_vit-h.safetensors"}}
     w["22"] = {"class_type": "LoadImage", "inputs": {"image": m["ref"][view]}, "_meta": {"title": "母の三面図"}}
@@ -141,7 +144,7 @@ def apply_mother(w, sid):
         for a, b in m.get("prompt_replace", []):
             w[k]["inputs"]["text"] = w[k]["inputs"]["text"].replace(a, b)
     if "30" in w and m.get("restyle_denoise"):  # 元絵から描き直す場面は、母を描き直せるよう少し強めに
-        w["9"]["inputs"]["denoise"] = max(w["9"]["inputs"]["denoise"], m["restyle_denoise"])
+        w["9"]["inputs"]["denoise"] = sc.get("denoise", max(w["9"]["inputs"]["denoise"], m["restyle_denoise"]))
     return w
 
 

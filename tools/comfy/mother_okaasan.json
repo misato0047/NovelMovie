@@ -1,20 +1,31 @@
 {
-  "_説明": "母の見た目をそろえる設定。scenes に書いた場面は、母を三面図（ref）を見本に描き直す。値は使う向き（front / side / back）。pipeline_okaasan.json とは別ファイルなので、Godot で元絵を選んでも消えない。",
+  "_説明": "母の見た目をそろえる設定。scenes に書いた場面は、母を三面図（ref）を見本に描き直す。値は使う向き（front / side / back）。pipeline_okaasan.json とは別ファイルなので、Godot で元絵を選んでも消えない。 寄りの場面は bust（上半身）を使う。denoise を書くと、元絵から描き直す強さをその場面だけ変えられる。",
   "ref": {
     "front": "ref_mom3v_front.png",
     "side": "ref_mom3v_side.png",
-    "back": "ref_mom3v_back.png"
+    "back": "ref_mom3v_back.png",
+    "bust": "ref_mom3v_bust.png"
   },
   "weight": 0.8,
   "end_at": 1.0,
   "prompt_replace": [
-    ["extremely long black hair hanging to the floor", "very long straight black hair reaching her thighs, long bangs covering her face"]
+    [
+      "extremely long black hair hanging to the floor",
+      "very long straight black hair reaching her thighs, long bangs covering her face"
+    ]
   ],
   "scenes": {
     "01": "front",
-    "03": "front",
-    "04": "front",
-    "06": "front"
+    "03": {
+      "view": "bust"
+    },
+    "04": {
+      "view": "bust"
+    },
+    "06": {
+      "view": "bust",
+      "denoise": 0.5
+    }
   },
   "restyle_denoise": 0.55
 }
