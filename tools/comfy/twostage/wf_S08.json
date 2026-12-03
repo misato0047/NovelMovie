@@ -11,7 +11,7 @@
  "2": {
   "class_type": "CLIPTextEncode",
   "inputs": {
-   "text": "masterpiece, best quality, illustration, semi-realistic illustration, painterly, detailed illustration, 1990s \\(style\\), horror, dark, eerie, cinematic lighting, muted colors, 2boys, male focus, from behind, two young adult men in the foreground, the man on the left seen from behind, large, holding up a smartphone beside his head to film the mansion, the man on the right seen from behind at three-quarter angle, pointing at the mansion with his raised arm, short black hair, dark jackets, an old dark two-story western mansion small in the distance at the center, between dark trees, dark forest, dusk",
+   "text": "masterpiece, best quality, illustration, semi-realistic illustration, painterly, detailed illustration, 1990s \\(style\\), horror, dark, eerie, cinematic lighting, muted colors, 2boys, exactly two men, male focus, from behind, two young adult men in the foreground with short black hair and dark jackets, the man on the left seen directly from behind, holding up a smartphone at head height beside his head to film the house, the man on the right seen from behind at a three-quarter angle, raising his arm and pointing at the house, in the distance a dilapidated old two-story western-style house with stained white walls, a bay window wing on the left, gabled roofs and a chimney, at the foot of dark forested mountains, overcast gloomy sky, dusk",
    "clip": [
     "1",
     1
@@ -24,7 +24,7 @@
  "3": {
   "class_type": "CLIPTextEncode",
   "inputs": {
-   "text": "lowres, worst quality, bad quality, bad anatomy, text, watermark, signature, blurry, sexy, cleavage, extra limbs, 1girl, female, long hair, skirt, face, kimono, photo, photorealistic, realistic photo, 3d render, cgi, nude, animal, monster, tripod, video camera",
+   "text": "lowres, worst quality, bad quality, bad anatomy, text, watermark, signature, blurry, sexy, cleavage, extra limbs, 1girl, female, long hair, skirt, face, kimono, photo, photorealistic, realistic photo, 3d render, cgi, nude, animal, monster, 3boys, multiple boys, white hair, blonde hair, grey hair, skull, monster, tripod, video camera",
    "clip": [
     "1",
     1
@@ -37,7 +37,7 @@
  "4": {
   "class_type": "LoadImage",
   "inputs": {
-   "image": "ctrlE_scene08.png"
+   "image": "ctrlF_scene08.png"
   },
   "_meta": {
    "title": "構図画像"
@@ -78,9 +78,9 @@
     "4",
     0
    ],
-   "strength": 0.75,
+   "strength": 0.9,
    "start_percent": 0.0,
-   "end_percent": 0.7,
+   "end_percent": 0.8,
    "vae": [
     "1",
     2
@@ -95,7 +95,7 @@
   "inputs": {
    "width": 1344,
    "height": 768,
-   "batch_size": 2
+   "batch_size": 4
   }
  },
  "9": {
@@ -117,7 +117,7 @@
     "8",
     0
    ],
-   "seed": 70081,
+   "seed": 9101,
    "steps": 28,
    "cfg": 5.5,
    "sampler_name": "euler_ancestral",
@@ -140,7 +140,7 @@
  "41": {
   "class_type": "CLIPTextEncode",
   "inputs": {
-   "text": "masterpiece, best quality, amazing quality, illustration, 1990s \\(style\\), retro artstyle, horror, dark, eerie, cinematic lighting, muted colors, 2boys, male focus, from behind, two young adult men in the foreground, the man on the left seen from behind, large, holding up a smartphone beside his head to film the mansion, the man on the right seen from behind at three-quarter angle, pointing at the mansion with his raised arm, short black hair, dark jackets, an old dark two-story western mansion small in the distance at the center, between dark trees, dark forest, dusk",
+   "text": "masterpiece, best quality, amazing quality, illustration, 1990s \\(style\\), retro artstyle, horror, dark, eerie, cinematic lighting, muted colors, 2boys, exactly two men, male focus, from behind, two young adult men in the foreground with short black hair and dark jackets, the man on the left seen directly from behind, holding up a smartphone at head height beside his head to film the house, the man on the right seen from behind at a three-quarter angle, raising his arm and pointing at the house, in the distance a dilapidated old two-story western-style house with stained white walls, a bay window wing on the left, gabled roofs and a chimney, at the foot of dark forested mountains, overcast gloomy sky, dusk",
    "clip": [
     "40",
     1
@@ -153,7 +153,7 @@
  "42": {
   "class_type": "CLIPTextEncode",
   "inputs": {
-   "text": "lowres, worst quality, bad quality, bad anatomy, text, watermark, signature, blurry, sexy, cleavage, extra limbs, 1girl, female, long hair, skirt, face, kimono, photo, photorealistic, realistic photo, 3d render, cgi, nude, animal, monster, tripod, video camera",
+   "text": "lowres, worst quality, bad quality, bad anatomy, text, watermark, signature, blurry, sexy, cleavage, extra limbs, 1girl, female, long hair, skirt, face, kimono, photo, photorealistic, realistic photo, 3d render, cgi, nude, animal, monster, 3boys, multiple boys, white hair, blonde hair, grey hair, skull, monster, tripod, video camera",
    "clip": [
     "40",
     1
@@ -213,7 +213,7 @@
     "9",
     0
    ],
-   "seed": 70082,
+   "seed": 9102,
    "steps": 28,
    "cfg": 5.5,
    "sampler_name": "euler_ancestral",
