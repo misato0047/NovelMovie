@@ -11,7 +11,7 @@
  "2": {
   "class_type": "CLIPTextEncode",
   "inputs": {
-   "text": "masterpiece, best quality, illustration, semi-realistic illustration, painterly, detailed illustration, 1990s \\(style\\), horror, dark, eerie, cinematic lighting, muted colors, 2boys, exactly two men, male focus, from behind, two young adult men in the foreground with short black hair and dark jackets, the man on the left seen directly from behind, holding up a smartphone at head height beside his head to film the house, the man on the right seen from behind at a three-quarter angle, raising his arm and pointing at the house, in the distance a dilapidated old two-story western-style house with stained white walls, a bay window wing on the left, gabled roofs and a chimney, at the foot of dark forested mountains, overcast gloomy sky, dusk",
+   "text": "masterpiece, best quality, illustration, semi-realistic illustration, painterly, detailed illustration, 1990s \\(style\\), horror, dark, eerie, cinematic lighting, muted colors, 2boys, exactly two men, male focus, from behind, two young adult men in the foreground with short black hair and dark jackets, the man on the left seen directly from behind, holding up a smartphone at head height beside his head to film the house, the man on the right seen from behind at a three-quarter angle, raising his arm and pointing at the house, standing in an overgrown field, in the distance across the field a large dilapidated old two-story western-style house with dirty grey-white stained walls, peeling plaster, broken windows, a bay window wing on the left, gabled roofs and a chimney, at the foot of dark forested mountains, overcast gloomy sky, dusk",
    "clip": [
     "1",
     1
@@ -24,7 +24,7 @@
  "3": {
   "class_type": "CLIPTextEncode",
   "inputs": {
-   "text": "lowres, worst quality, bad quality, bad anatomy, text, watermark, signature, blurry, sexy, cleavage, extra limbs, 1girl, female, long hair, skirt, face, kimono, photo, photorealistic, realistic photo, 3d render, cgi, nude, animal, monster, 3boys, multiple boys, white hair, blonde hair, grey hair, skull, monster, tripod, video camera",
+   "text": "lowres, worst quality, bad quality, bad anatomy, text, watermark, signature, blurry, sexy, cleavage, extra limbs, 1girl, female, long hair, skirt, face, kimono, photo, photorealistic, realistic photo, 3d render, cgi, nude, animal, monster, 3boys, multiple boys, white hair, blonde hair, grey hair, skull, monster, tripod, video camera, wall, brick wall, stone wall, fence, red brick house, lit windows",
    "clip": [
     "1",
     1
@@ -37,7 +37,7 @@
  "4": {
   "class_type": "LoadImage",
   "inputs": {
-   "image": "ctrlF_scene08.png"
+   "image": "ctrlG_scene08.png"
   },
   "_meta": {
    "title": "構図画像"
@@ -117,7 +117,7 @@
     "8",
     0
    ],
-   "seed": 9101,
+   "seed": 9201,
    "steps": 28,
    "cfg": 5.5,
    "sampler_name": "euler_ancestral",
@@ -140,7 +140,7 @@
  "41": {
   "class_type": "CLIPTextEncode",
   "inputs": {
-   "text": "masterpiece, best quality, amazing quality, illustration, 1990s \\(style\\), retro artstyle, horror, dark, eerie, cinematic lighting, muted colors, 2boys, exactly two men, male focus, from behind, two young adult men in the foreground with short black hair and dark jackets, the man on the left seen directly from behind, holding up a smartphone at head height beside his head to film the house, the man on the right seen from behind at a three-quarter angle, raising his arm and pointing at the house, in the distance a dilapidated old two-story western-style house with stained white walls, a bay window wing on the left, gabled roofs and a chimney, at the foot of dark forested mountains, overcast gloomy sky, dusk",
+   "text": "masterpiece, best quality, amazing quality, illustration, 1990s \\(style\\), retro artstyle, horror, dark, eerie, cinematic lighting, muted colors, 2boys, exactly two men, male focus, from behind, two young adult men in the foreground with short black hair and dark jackets, the man on the left seen directly from behind, holding up a smartphone at head height beside his head to film the house, the man on the right seen from behind at a three-quarter angle, raising his arm and pointing at the house, standing in an overgrown field, in the distance across the field a large dilapidated old two-story western-style house with dirty grey-white stained walls, peeling plaster, broken windows, a bay window wing on the left, gabled roofs and a chimney, at the foot of dark forested mountains, overcast gloomy sky, dusk",
    "clip": [
     "40",
     1
@@ -153,7 +153,7 @@
  "42": {
   "class_type": "CLIPTextEncode",
   "inputs": {
-   "text": "lowres, worst quality, bad quality, bad anatomy, text, watermark, signature, blurry, sexy, cleavage, extra limbs, 1girl, female, long hair, skirt, face, kimono, photo, photorealistic, realistic photo, 3d render, cgi, nude, animal, monster, 3boys, multiple boys, white hair, blonde hair, grey hair, skull, monster, tripod, video camera",
+   "text": "lowres, worst quality, bad quality, bad anatomy, text, watermark, signature, blurry, sexy, cleavage, extra limbs, 1girl, female, long hair, skirt, face, kimono, photo, photorealistic, realistic photo, 3d render, cgi, nude, animal, monster, 3boys, multiple boys, white hair, blonde hair, grey hair, skull, monster, tripod, video camera, wall, brick wall, stone wall, fence, red brick house, lit windows",
    "clip": [
     "40",
     1
@@ -213,7 +213,7 @@
     "9",
     0
    ],
-   "seed": 9102,
+   "seed": 9202,
    "steps": 28,
    "cfg": 5.5,
    "sampler_name": "euler_ancestral",
