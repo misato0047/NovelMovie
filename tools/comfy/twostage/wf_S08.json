@@ -11,7 +11,7 @@
  "2": {
   "class_type": "CLIPTextEncode",
   "inputs": {
-   "text": "masterpiece, best quality, illustration, semi-realistic illustration, painterly, detailed illustration, 1990s \\(style\\), horror, dark, eerie, cinematic lighting, muted colors, 2boys, male focus, from behind, two young adult men seen from behind in the foreground, one on the left and one on the right, head and shoulders, short hair, casual jackets, the man on the right holding up a handheld video camera to film, an old dark two-story western mansion small in the distance at the center, between dark trees, dark forest, dusk",
+   "text": "masterpiece, best quality, illustration, semi-realistic illustration, painterly, detailed illustration, 1990s \\(style\\), horror, dark, eerie, cinematic lighting, muted colors, 2boys, male focus, from behind, two young adult men in the foreground, the man on the left seen from behind, large, holding up a smartphone beside his head to film the mansion, the man on the right seen from behind at three-quarter angle, pointing at the mansion with his raised arm, short black hair, dark jackets, an old dark two-story western mansion small in the distance at the center, between dark trees, dark forest, dusk",
    "clip": [
     "1",
     1
@@ -24,7 +24,7 @@
  "3": {
   "class_type": "CLIPTextEncode",
   "inputs": {
-   "text": "lowres, worst quality, bad quality, bad anatomy, text, watermark, signature, blurry, sexy, cleavage, extra limbs, 1girl, female, long hair, skirt, face, kimono, photo, photorealistic, realistic photo, 3d render, cgi, nude, hand in foreground, close-up hand, animal, monster",
+   "text": "lowres, worst quality, bad quality, bad anatomy, text, watermark, signature, blurry, sexy, cleavage, extra limbs, 1girl, female, long hair, skirt, face, kimono, photo, photorealistic, realistic photo, 3d render, cgi, nude, animal, monster, tripod, video camera",
    "clip": [
     "1",
     1
@@ -37,7 +37,7 @@
  "4": {
   "class_type": "LoadImage",
   "inputs": {
-   "image": "ctrlD_scene08.png"
+   "image": "ctrlE_scene08.png"
   },
   "_meta": {
    "title": "構図画像"
@@ -140,7 +140,7 @@
  "41": {
   "class_type": "CLIPTextEncode",
   "inputs": {
-   "text": "masterpiece, best quality, amazing quality, illustration, 1990s \\(style\\), retro artstyle, horror, dark, eerie, cinematic lighting, muted colors, 2boys, male focus, from behind, two young adult men seen from behind in the foreground, one on the left and one on the right, head and shoulders, short hair, casual jackets, the man on the right holding up a handheld video camera to film, an old dark two-story western mansion small in the distance at the center, between dark trees, dark forest, dusk",
+   "text": "masterpiece, best quality, amazing quality, illustration, 1990s \\(style\\), retro artstyle, horror, dark, eerie, cinematic lighting, muted colors, 2boys, male focus, from behind, two young adult men in the foreground, the man on the left seen from behind, large, holding up a smartphone beside his head to film the mansion, the man on the right seen from behind at three-quarter angle, pointing at the mansion with his raised arm, short black hair, dark jackets, an old dark two-story western mansion small in the distance at the center, between dark trees, dark forest, dusk",
    "clip": [
     "40",
     1
@@ -153,7 +153,7 @@
  "42": {
   "class_type": "CLIPTextEncode",
   "inputs": {
-   "text": "lowres, worst quality, bad quality, bad anatomy, text, watermark, signature, blurry, sexy, cleavage, extra limbs, 1girl, female, long hair, skirt, face, kimono, photo, photorealistic, realistic photo, 3d render, cgi, nude, hand in foreground, close-up hand, animal, monster",
+   "text": "lowres, worst quality, bad quality, bad anatomy, text, watermark, signature, blurry, sexy, cleavage, extra limbs, 1girl, female, long hair, skirt, face, kimono, photo, photorealistic, realistic photo, 3d render, cgi, nude, animal, monster, tripod, video camera",
    "clip": [
     "40",
     1
