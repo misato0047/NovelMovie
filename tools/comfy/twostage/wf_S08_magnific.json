@@ -1,0 +1,316 @@
+{
+ "1": {
+  "class_type": "CheckpointLoaderSimple",
+  "inputs": {
+   "ckpt_name": "CinEro-V6-R4c_00001_.safetensors"
+  },
+  "_meta": {
+   "title": "1段目：CinEro"
+  }
+ },
+ "2": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "masterpiece, best quality, illustration, semi-realistic illustration, painterly, detailed illustration, 1990s \\(style\\), horror, dark, eerie, cinematic lighting, muted colors, 2boys, only two people, two young men seen from behind in the foreground, short black hair, the man on the left in a dark jacket pointing at the house with both hands, the man on the right in an olive green hooded jacket holding up a smartphone sideways to film the house, a forest path between them, in the background among tall trees an abandoned old western-style mansion with a round turret with a conical roof, brick walls covered in ivy, a chimney, dark dense forest, dusk, gloomy, dim light",
+   "clip": [
+    "1",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "1段目プロンプト"
+  }
+ },
+ "3": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "lowres, worst quality, bad quality, bad anatomy, text, watermark, signature, blurry, sexy, cleavage, extra limbs, 1girl, female, long hair, skirt, face, kimono, photo, photorealistic, realistic photo, 3d render, cgi, nude, animal, monster, 3boys, multiple boys, white hair, blonde hair, grey hair, skull, monster, tripod, video camera, wall, brick wall, stone wall, fence, red brick house, lit windows, open field, meadow, mountains, 3boys, third person, bright daylight, sunny",
+   "clip": [
+    "1",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "1段目ネガティブ"
+  }
+ },
+ "4": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "ctrlH_scene08.png"
+  },
+  "_meta": {
+   "title": "構図画像"
+  }
+ },
+ "5": {
+  "class_type": "ControlNetLoader",
+  "inputs": {
+   "control_net_name": "diffusion_pytorch_model_promax.safetensors"
+  }
+ },
+ "6": {
+  "class_type": "SetUnionControlNetType",
+  "inputs": {
+   "control_net": [
+    "5",
+    0
+   ],
+   "type": "hed/pidi/scribble/ted"
+  }
+ },
+ "7": {
+  "class_type": "ControlNetApplyAdvanced",
+  "inputs": {
+   "positive": [
+    "2",
+    0
+   ],
+   "negative": [
+    "3",
+    0
+   ],
+   "control_net": [
+    "6",
+    0
+   ],
+   "image": [
+    "4",
+    0
+   ],
+   "strength": 0.0,
+   "start_percent": 0.0,
+   "end_percent": 0.8,
+   "vae": [
+    "1",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "構図を守る（1段目）"
+  }
+ },
+ "9": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "positive": [
+    "7",
+    0
+   ],
+   "negative": [
+    "7",
+    1
+   ],
+   "latent_image": [
+    "33",
+    0
+   ],
+   "seed": 9701,
+   "steps": 28,
+   "cfg": 5.5,
+   "sampler_name": "euler_ancestral",
+   "scheduler": "normal",
+   "denoise": 0.6
+  },
+  "_meta": {
+   "title": "1段目：描く"
+  }
+ },
+ "40": {
+  "class_type": "CheckpointLoaderSimple",
+  "inputs": {
+   "ckpt_name": "ScyraX Pastel Core_v1.2.1.safetensors"
+  },
+  "_meta": {
+   "title": "2段目：ScyraX"
+  }
+ },
+ "41": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "masterpiece, best quality, amazing quality, illustration, 1990s \\(style\\), retro artstyle, horror, dark, eerie, cinematic lighting, muted colors, 2boys, only two people, two young men seen from behind in the foreground, short black hair, the man on the left in a dark jacket pointing at the house with both hands, the man on the right in an olive green hooded jacket holding up a smartphone sideways to film the house, a forest path between them, in the background among tall trees an abandoned old western-style mansion with a round turret with a conical roof, brick walls covered in ivy, a chimney, dark dense forest, dusk, gloomy, dim light",
+   "clip": [
+    "40",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "2段目プロンプト"
+  }
+ },
+ "42": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "lowres, worst quality, bad quality, bad anatomy, text, watermark, signature, blurry, sexy, cleavage, extra limbs, 1girl, female, long hair, skirt, face, kimono, photo, photorealistic, realistic photo, 3d render, cgi, nude, animal, monster, 3boys, multiple boys, white hair, blonde hair, grey hair, skull, monster, tripod, video camera, wall, brick wall, stone wall, fence, red brick house, lit windows, open field, meadow, mountains, 3boys, third person, bright daylight, sunny",
+   "clip": [
+    "40",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "2段目ネガティブ"
+  }
+ },
+ "43": {
+  "class_type": "ControlNetApplyAdvanced",
+  "inputs": {
+   "positive": [
+    "41",
+    0
+   ],
+   "negative": [
+    "42",
+    0
+   ],
+   "control_net": [
+    "6",
+    0
+   ],
+   "image": [
+    "4",
+    0
+   ],
+   "strength": 0.0,
+   "start_percent": 0.0,
+   "end_percent": 0.6,
+   "vae": [
+    "40",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "構図を守る（2段目）"
+  }
+ },
+ "44": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "40",
+    0
+   ],
+   "positive": [
+    "43",
+    0
+   ],
+   "negative": [
+    "43",
+    1
+   ],
+   "latent_image": [
+    "9",
+    0
+   ],
+   "seed": 9702,
+   "steps": 28,
+   "cfg": 5.5,
+   "sampler_name": "euler_ancestral",
+   "scheduler": "normal",
+   "denoise": 0.45
+  },
+  "_meta": {
+   "title": "2段目：なぞり直す"
+  }
+ },
+ "10": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "44",
+    0
+   ],
+   "vae": [
+    "40",
+    2
+   ]
+  }
+ },
+ "11": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "10",
+    0
+   ],
+   "filename_prefix": "novelmovie/S08"
+  },
+  "_meta": {
+   "title": "保存（完成）"
+  }
+ },
+ "12": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "9",
+    0
+   ],
+   "vae": [
+    "1",
+    2
+   ]
+  }
+ },
+ "13": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "12",
+    0
+   ],
+   "filename_prefix": "novelmovie/S08_A"
+  },
+  "_meta": {
+   "title": "保存（1段目）"
+  }
+ },
+ "30": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "src08_magnific.png"
+  },
+  "_meta": {
+   "title": "元絵"
+  }
+ },
+ "31": {
+  "class_type": "ImageScale",
+  "inputs": {
+   "image": [
+    "30",
+    0
+   ],
+   "upscale_method": "lanczos",
+   "width": 1344,
+   "height": 768,
+   "crop": "center"
+  }
+ },
+ "32": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "31",
+    0
+   ],
+   "vae": [
+    "1",
+    2
+   ]
+  }
+ },
+ "33": {
+  "class_type": "RepeatLatentBatch",
+  "inputs": {
+   "samples": [
+    "32",
+    0
+   ],
+   "amount": 4
+  }
+ }
+}
