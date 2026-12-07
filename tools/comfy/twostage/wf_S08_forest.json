@@ -11,7 +11,7 @@
  "2": {
   "class_type": "CLIPTextEncode",
   "inputs": {
-   "text": "masterpiece, best quality, illustration, semi-realistic illustration, painterly, detailed illustration, 1990s \\(style\\), horror, dark, eerie, cinematic lighting, muted colors, 2boys, exactly two men, male focus, from behind, in a dark dense forest, two young adult men in the foreground with short black hair and dark jackets, the man on the left seen directly from behind, holding up a smartphone at head height beside his head to film the house, the man on the right seen from behind at a three-quarter angle, raising his arm and pointing at the house, through a gap between the trees a dilapidated old two-story western-style house with dirty grey-white stained walls, a projecting gabled wing on the left, peeling plaster, dark broken windows, overgrown bushes, dark overhanging tree branches and leaves framing the top and sides of the image, dark tree trunks, dusk, gloomy",
+   "text": "masterpiece, best quality, illustration, semi-realistic illustration, painterly, detailed illustration, 1990s \\(style\\), horror, dark, eerie, cinematic lighting, muted colors, 2boys, only two people, two young men seen from behind in the foreground, one filming with a smartphone, one pointing, in a dark dense forest, empty forest path between them, far away in the distance through a small gap between the trees a dilapidated old two-story european-style mansion with dirty grey-white plastered walls, a projecting gabled wing on the left, many dark broken windows, small in the distance, dark overhanging tree branches and leaves framing the top and sides of the image, dark tree trunks, dusk, gloomy",
    "clip": [
     "1",
     1
@@ -24,7 +24,7 @@
  "3": {
   "class_type": "CLIPTextEncode",
   "inputs": {
-   "text": "lowres, worst quality, bad quality, bad anatomy, text, watermark, signature, blurry, sexy, cleavage, extra limbs, 1girl, female, long hair, skirt, face, kimono, photo, photorealistic, realistic photo, 3d render, cgi, nude, animal, monster, 3boys, multiple boys, white hair, blonde hair, grey hair, skull, monster, tripod, video camera, wall, brick wall, stone wall, fence, red brick house, lit windows, open field, meadow, mountains",
+   "text": "lowres, worst quality, bad quality, bad anatomy, text, watermark, signature, blurry, sexy, cleavage, extra limbs, 1girl, female, long hair, skirt, face, kimono, photo, photorealistic, realistic photo, 3d render, cgi, nude, animal, monster, 3boys, multiple boys, white hair, blonde hair, grey hair, skull, monster, tripod, video camera, wall, brick wall, stone wall, fence, red brick house, lit windows, open field, meadow, mountains, 3boys, third person, another person, person standing in the background, silhouette, cabin, wooden house, hut, shack, large house in the foreground",
    "clip": [
     "1",
     1
@@ -78,9 +78,9 @@
     "4",
     0
    ],
-   "strength": 0.6,
+   "strength": 0.85,
    "start_percent": 0.0,
-   "end_percent": 0.7,
+   "end_percent": 0.8,
    "vae": [
     "1",
     2
@@ -109,7 +109,7 @@
     "33",
     0
    ],
-   "seed": 9401,
+   "seed": 9501,
    "steps": 28,
    "cfg": 5.5,
    "sampler_name": "euler_ancestral",
@@ -132,7 +132,7 @@
  "41": {
   "class_type": "CLIPTextEncode",
   "inputs": {
-   "text": "masterpiece, best quality, amazing quality, illustration, 1990s \\(style\\), retro artstyle, horror, dark, eerie, cinematic lighting, muted colors, 2boys, exactly two men, male focus, from behind, in a dark dense forest, two young adult men in the foreground with short black hair and dark jackets, the man on the left seen directly from behind, holding up a smartphone at head height beside his head to film the house, the man on the right seen from behind at a three-quarter angle, raising his arm and pointing at the house, through a gap between the trees a dilapidated old two-story western-style house with dirty grey-white stained walls, a projecting gabled wing on the left, peeling plaster, dark broken windows, overgrown bushes, dark overhanging tree branches and leaves framing the top and sides of the image, dark tree trunks, dusk, gloomy",
+   "text": "masterpiece, best quality, amazing quality, illustration, 1990s \\(style\\), retro artstyle, horror, dark, eerie, cinematic lighting, muted colors, 2boys, only two people, two young men seen from behind in the foreground, one filming with a smartphone, one pointing, in a dark dense forest, empty forest path between them, far away in the distance through a small gap between the trees a dilapidated old two-story european-style mansion with dirty grey-white plastered walls, a projecting gabled wing on the left, many dark broken windows, small in the distance, dark overhanging tree branches and leaves framing the top and sides of the image, dark tree trunks, dusk, gloomy",
    "clip": [
     "40",
     1
@@ -145,7 +145,7 @@
  "42": {
   "class_type": "CLIPTextEncode",
   "inputs": {
-   "text": "lowres, worst quality, bad quality, bad anatomy, text, watermark, signature, blurry, sexy, cleavage, extra limbs, 1girl, female, long hair, skirt, face, kimono, photo, photorealistic, realistic photo, 3d render, cgi, nude, animal, monster, 3boys, multiple boys, white hair, blonde hair, grey hair, skull, monster, tripod, video camera, wall, brick wall, stone wall, fence, red brick house, lit windows, open field, meadow, mountains",
+   "text": "lowres, worst quality, bad quality, bad anatomy, text, watermark, signature, blurry, sexy, cleavage, extra limbs, 1girl, female, long hair, skirt, face, kimono, photo, photorealistic, realistic photo, 3d render, cgi, nude, animal, monster, 3boys, multiple boys, white hair, blonde hair, grey hair, skull, monster, tripod, video camera, wall, brick wall, stone wall, fence, red brick house, lit windows, open field, meadow, mountains, 3boys, third person, another person, person standing in the background, silhouette, cabin, wooden house, hut, shack, large house in the foreground",
    "clip": [
     "40",
     1
@@ -174,7 +174,7 @@
     "4",
     0
    ],
-   "strength": 0.3,
+   "strength": 0.45,
    "start_percent": 0.0,
    "end_percent": 0.6,
    "vae": [
@@ -205,7 +205,7 @@
     "9",
     0
    ],
-   "seed": 9402,
+   "seed": 9502,
    "steps": 28,
    "cfg": 5.5,
    "sampler_name": "euler_ancestral",
