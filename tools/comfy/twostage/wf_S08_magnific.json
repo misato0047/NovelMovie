@@ -11,7 +11,7 @@
  "2": {
   "class_type": "CLIPTextEncode",
   "inputs": {
-   "text": "masterpiece, best quality, illustration, semi-realistic illustration, painterly, detailed illustration, 1990s \\(style\\), horror, dark, eerie, cinematic lighting, muted colors, 2boys, only two people, two young men seen from behind in the foreground, short black hair, the man on the left in a dark jacket pointing at the house with both hands, the man on the right in an olive green hooded jacket holding up a smartphone sideways to film the house, a forest path between them, in the background among tall trees an abandoned old western-style mansion with a round turret with a conical roof, brick walls covered in ivy, a chimney, dark dense forest, dusk, gloomy, dim light",
+   "text": "masterpiece, best quality, illustration, semi-realistic illustration, painterly, detailed illustration, 1990s \\(style\\), horror, dark, eerie, cinematic lighting, muted colors, 2boys, adult, mature male, only two people, two adult men in their twenties seen from behind, tall, broad shoulders, mature male in the foreground, short black hair, the man on the left in a dark jacket pointing at the house with both hands, the man on the right in an olive green hooded jacket holding up a smartphone sideways to film the house, a forest path between them, in the background among tall trees an abandoned old western-style mansion with a round turret with a conical roof, brick walls covered in ivy, a chimney, dark dense forest, dusk, gloomy, dim light",
    "clip": [
     "1",
     1
@@ -24,7 +24,7 @@
  "3": {
   "class_type": "CLIPTextEncode",
   "inputs": {
-   "text": "lowres, worst quality, bad quality, bad anatomy, text, watermark, signature, blurry, sexy, cleavage, extra limbs, 1girl, female, long hair, skirt, face, kimono, photo, photorealistic, realistic photo, 3d render, cgi, nude, animal, monster, 3boys, multiple boys, white hair, blonde hair, grey hair, skull, monster, tripod, video camera, wall, brick wall, stone wall, fence, red brick house, lit windows, open field, meadow, mountains, 3boys, third person, bright daylight, sunny",
+   "text": "lowres, worst quality, bad quality, bad anatomy, text, watermark, signature, blurry, sexy, cleavage, extra limbs, 1girl, female, long hair, skirt, face, kimono, photo, photorealistic, realistic photo, 3d render, cgi, nude, animal, monster, 3boys, multiple boys, white hair, blonde hair, grey hair, skull, monster, tripod, video camera, wall, brick wall, stone wall, fence, red brick house, lit windows, open field, meadow, mountains, 3boys, third person, bright daylight, sunny, child, kid, shota, young boy, teenager, armband, patch",
    "clip": [
     "1",
     1
@@ -109,12 +109,12 @@
     "33",
     0
    ],
-   "seed": 9701,
+   "seed": 9801,
    "steps": 28,
    "cfg": 5.5,
    "sampler_name": "euler_ancestral",
    "scheduler": "normal",
-   "denoise": 0.6
+   "denoise": 0.5
   },
   "_meta": {
    "title": "1段目：描く"
@@ -132,7 +132,7 @@
  "41": {
   "class_type": "CLIPTextEncode",
   "inputs": {
-   "text": "masterpiece, best quality, amazing quality, illustration, 1990s \\(style\\), retro artstyle, horror, dark, eerie, cinematic lighting, muted colors, 2boys, only two people, two young men seen from behind in the foreground, short black hair, the man on the left in a dark jacket pointing at the house with both hands, the man on the right in an olive green hooded jacket holding up a smartphone sideways to film the house, a forest path between them, in the background among tall trees an abandoned old western-style mansion with a round turret with a conical roof, brick walls covered in ivy, a chimney, dark dense forest, dusk, gloomy, dim light",
+   "text": "masterpiece, best quality, amazing quality, illustration, 1990s \\(style\\), retro artstyle, horror, dark, eerie, cinematic lighting, muted colors, 2boys, adult, mature male, only two people, two adult men in their twenties seen from behind, tall, broad shoulders, mature male in the foreground, short black hair, the man on the left in a dark jacket pointing at the house with both hands, the man on the right in an olive green hooded jacket holding up a smartphone sideways to film the house, a forest path between them, in the background among tall trees an abandoned old western-style mansion with a round turret with a conical roof, brick walls covered in ivy, a chimney, dark dense forest, dusk, gloomy, dim light",
    "clip": [
     "40",
     1
@@ -145,7 +145,7 @@
  "42": {
   "class_type": "CLIPTextEncode",
   "inputs": {
-   "text": "lowres, worst quality, bad quality, bad anatomy, text, watermark, signature, blurry, sexy, cleavage, extra limbs, 1girl, female, long hair, skirt, face, kimono, photo, photorealistic, realistic photo, 3d render, cgi, nude, animal, monster, 3boys, multiple boys, white hair, blonde hair, grey hair, skull, monster, tripod, video camera, wall, brick wall, stone wall, fence, red brick house, lit windows, open field, meadow, mountains, 3boys, third person, bright daylight, sunny",
+   "text": "lowres, worst quality, bad quality, bad anatomy, text, watermark, signature, blurry, sexy, cleavage, extra limbs, 1girl, female, long hair, skirt, face, kimono, photo, photorealistic, realistic photo, 3d render, cgi, nude, animal, monster, 3boys, multiple boys, white hair, blonde hair, grey hair, skull, monster, tripod, video camera, wall, brick wall, stone wall, fence, red brick house, lit windows, open field, meadow, mountains, 3boys, third person, bright daylight, sunny, child, kid, shota, young boy, teenager, armband, patch",
    "clip": [
     "40",
     1
@@ -205,7 +205,7 @@
     "9",
     0
    ],
-   "seed": 9702,
+   "seed": 9802,
    "steps": 28,
    "cfg": 5.5,
    "sampler_name": "euler_ancestral",

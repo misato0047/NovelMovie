@@ -25,7 +25,8 @@
     "06": {
       "view": "bust",
       "denoise": 0.5
-    }
+    },
+    "02": "front"
   },
   "restyle_denoise": 0.55
 }
