@@ -78,8 +78,8 @@
 | `@speed 文字/秒` | 文字送りの速さ（標準20） | `@speed 12` |
 | `@autowait 秒` | 1行読み終えてからの待ち（標準1.0） | `@autowait 1.5` |
 | `@end` | ここで終了 | `@end` |
-| `@cut 名前` | 背景（一枚絵）を一瞬で切り替える。ズームも元に戻る | `@cut oka_clock` |
-| `@static 秒 [to=名前] [power=強さ]` | ノイズが走る。`to=` を付けると、ノイズの真ん中で絵を切り替える | `@static 0.5 to=oka_feet` |
+| `@cut 名前` | 背景（一枚絵）を一瞬で切り替える。ズームも元に戻る | `@cut oka_kitchen` |
+| `@static 秒 [to=名前] [power=強さ]` | ノイズが走る。`to=` を付けると、ノイズの真ん中で絵を切り替える | `@static 0.5 to=oka_hall_mother` |
 | `@blood 秒` / `@blood off [fade=秒]` | 画面の上から血が垂れてくる／消す | `@blood 1.8` |
 | `@bigtitle 文字 [fade=秒]` | 画面中央に大きなタイトル（消えずに残る） | `@bigtitle 私のお母さんは変わり者` |
 | `@bigtitle_swap 元 新 [color=色] [dur=秒]` | タイトルの文字をノイズとともに差し替える | `@bigtitle_swap 変 化 color=#c42020` |

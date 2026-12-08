@@ -29,9 +29,10 @@
 「私のお母さんは、変わっています」
 @clear
 
-# 廃れた洋館の外観（森の中、昼だが薄暗い）
-@static 0.5 to=oka_mansion_day
-@zoom 1.08 3.5 nowait
+# 廃れた洋館の外観（森の中）。場面8の奥の洋館に寄った状態から少し引く
+@static 0.5 to=oka_men
+@zoom 2.3 0 x=0.5 y=0.3
+@zoom 2.1 3.5 x=0.5 y=0.3 nowait
 @wait 3.2
 
 @static 0.4 to=oka_class_read
@@ -39,8 +40,10 @@
 「私のお母さんは、とても肌が白いです」
 @clear
 
-# 青白い素足と白い着物
-@static 0.5 to=oka_feet
+# 青白い素足と白い着物（場面1の足元に寄る）
+@static 0.5 to=oka_hall_mother
+@zoom 2.6 0 x=0.5 y=0.86
+@zoom 2.4 3 x=0.5 y=0.86 nowait
 @wait 2.8
 
 @static 0.4 to=oka_class_read
@@ -66,26 +69,18 @@
 いつも、お気に入りの包丁で料理をしています
 @clear
 
-# 後ろ姿で何かを切っている。赤い飛沫
-@cut oka_chop_down
+# 包丁を振り上げる母。振り下ろすたびに揺れる
+@cut oka_chop_up
 @shake 0.25 power=12 nowait
 @wait 0.7
-@cut oka_chop_up
-@wait 0.4
-@cut oka_chop_down
 @shake 0.25 power=12 nowait
-@wait 0.7
-# 再び振り上げて、止まる
-@cut oka_chop_up
-@wait 1.0
+@wait 0.9
 お母さんは、とても耳がいいです
 @clear
 @wait 0.8
-# 体は後ろを向いたまま、頭だけが180度回る
-@cut oka_chop_turn90
-@wait 0.18
-@cut oka_chop_turn180
+# こちらに気づく：顔に寄る
 @glitch 0.25 power=0.8
+@zoom 1.6 0.4 x=0.72 y=0.45
 @wait 1.6
 
 # 窓の外に、懐中電灯の光がいくつも
@@ -99,8 +94,8 @@
 @wait 2.4
 
 # 暗闇から、一瞬で
-@cut oka_lunge_far
-@wait 1.2
+@cut black
+@wait 1.0
 @cut oka_lunge
 @flash 0.08 color=#c42020 nowait
 @shake 0.6 power=40 nowait
@@ -111,16 +106,13 @@
 @blood off fade=0
 @wait 0.6
 
-# 二人を引きずって、玄関から入ってくる母
-@cut oka_entrance
+# 台所：赤いスープの鍋と、血のついた包丁とまな板（真上から）
+@cut oka_kitchen
 @fadein 1.2
+@zoom 1.12 6 nowait
 でも、私にはとっても優しいお母さんです
 @clear
-
-# 柱時計は15時45分
-@cut oka_clock
-@zoom 1.15 3 nowait
-@wait 1.0
+@wait 0.6
 私とお母さんは、血が繋がっていません
 @clear
 
@@ -129,34 +121,16 @@
 @wait 0.4
 「それでも私は、お母さんが世界で一番大好きです」
 @clear
-@wait 0.4
-# 先生が拍手をしている
-@cut oka_class_clap1
-@wait 0.25
-@cut oka_class_clap2
-@wait 0.25
-@cut oka_class_clap1
-@wait 0.25
-@cut oka_class_clap2
-@wait 0.25
-@cut oka_class_clap1
-@wait 0.25
-@cut oka_class_clap2
-@wait 0.25
-@cut oka_class_clap1
-@wait 0.25
-@cut oka_class_clap2
-@wait 0.6
+@zoom 1.1 2 nowait
+@wait 1.8
 @fadeout 1.2
 
-# ---- 夕方の洋館 ----------------------------------------------
+# ---- 夕方の洋館：食卓 ------------------------------------------
 @noise 0.12
-@cut oka_mansion_dusk
+# 料理の皿。向かいに母
+@cut oka_dining
 @fadein 1.5
-@wait 2.2
-# 赤いスープ、サラダ、きれいに切られたお肉、ご飯。向かいで微笑む母
-@bg oka_dining fade=1.2
-@wait 3.2
+@wait 3.6
 # テーブルの下：新聞にくるまれた腕と脚が、バケツに縦に入っている
 @bg oka_under fade=0.8
 @zoom 1.12 3.5 y=0.5 nowait
