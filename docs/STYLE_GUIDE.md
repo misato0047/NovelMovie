@@ -24,7 +24,7 @@
 - モデル：商用利用（生成画像の販売）が許可されたものだけ（`docs/MODEL_LICENSES.md`）。**2段階：CinEro（イラスト調）で描き、ScyraX で denoise 0.45 でなぞり直す**（`tools/comfy/twostage/make_two_stage.py`、場面ごとのワークフローは `twostage/wf_SNN*.json`）
 - 構図：**過去に生成した絵を「元絵」に選び、今の方式で描き直す**（Godot の「元絵を選ぶ…」。設定は `tools/comfy/pipeline_okaasan.json` の `source`）。元絵がない場面は、絵コンテのラフから作った構図画像（`tools/comfy/inputs/ctrlB_sceneNN.png`）を ControlNet に渡す
 - **母の見た目は三面図で固定**：`art/mother_3view.png`（2026-12-02、Magnific で作成）。正面・横・後ろを `tools/comfy/inputs/ref_mom3v_*.png` に切り出し、IP-Adapter（weight 0.8）で母を描く場面に効かせる。どの場面に効かせるかは `tools/comfy/mother_okaasan.json`
-- 320×180 にボックス縮小 → **16色**（ディザなし）。`tools/comfy/to_pixel.py`（母の場面は `eyes=1` で赤い目を1つだけ残す。`crop=(x0,y0,x1,y1)` で寄りの切り抜き）
+- 320×180 にボックス縮小 → **16色**（ディザなし）→ 仕上げに**全場面共通の24色**（`tools/comfy/palette_okaasan.gpl`、見本 `art/palette_okaasan.png`）にそろえる：`python tools/comfy/unify_palette.py --apply tools/comfy/palette_okaasan.gpl <出力先> <画像...>`。明るい赤は母の目だけ、血は暗い赤茶（YouTube の広告基準対策）。手で直すときもこのパレットを使う。`tools/comfy/to_pixel.py`（母の場面は `eyes=1` で赤い目を1つだけ残す。`crop=(x0,y0,x1,y1)` で寄りの切り抜き）
 - 生成のコツ：男性は `2boys, male focus`、ネガティブに `1girl, female`。窓の外の光など「物」は化物にされやすいので、ネガティブに `monster, creature, silhouette`
 - プロンプトの要点：母は **40代前半・2メートル超え**（`mature female, middle-aged woman, early 40s, gaunt face, extremely tall woman over 2 meters tall, towering`、ネガティブに `child, loli, young girl, teenager, petite, cute`）。`very long straight black hair, long bangs covering her face, one red eye visible through hair, dirty white kimono, blood stains, red obi`。ネガティブに `two red eyes`
 
